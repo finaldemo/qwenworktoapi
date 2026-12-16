@@ -294,6 +294,28 @@ test('HTTP 端到端（假上游）：三协议真流式、重试、降级、媒
     assert.ok(gallery.items.some(item => item.model === 'qwenwork/open-image-2/generation'))
   })
 
+  await t.test('模型测试的媒体产物轮询完成后自动收录画廊，重复轮询不产生重复记录', async () => {
+    const login = await fetch(base + '/admin/api/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: NEW_PASSWORD }),
+    })
+    const { token } = await login.json()
+    const auth = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
+    const submitted = await fetch(base + '/admin/api/media/submit', {
+      method: 'POST', headers: auth,
+      body: JSON.stringify({ type: 'image', model: 'open-image-2', prompt: 'panel cat' }),
+    })
+    assert.equal(submitted.status, 200)
+    const { id } = await submitted.json()
+    for (let i = 0; i < 2; i++) {
+      const task = await (await fetch(base + '/admin/api/media/task?id=' + encodeURIComponent(id), { headers: auth })).json()
+      assert.ok(task.artifacts?.[0]?.url, '轮询应返回产物地址')
+    }
+    const gallery = await (await fetch(base + '/admin/api/media/gallery', { headers: { Authorization: `Bearer ${token}` } })).json()
+    const hits = gallery.items.filter(item => item.taskId === id)
+    assert.equal(hits.length, 1, '同一任务只应收录一条')
+    assert.equal(hits[0].prompt, 'panel cat')
+  })
+
   await t.test('每账号并发上限真实生效：账号全忙时排队超时返回 429 account_busy', async () => {
     fake.behavior.delayMs = 450
     try {

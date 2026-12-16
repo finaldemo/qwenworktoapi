@@ -43,8 +43,8 @@
 ## 验证
 
 - `npm run check`：107 个文件语法通过
-- `npm test`：301 例（300 通过 + 1 例 POSIX 专属跳过）
-- `npm run test:coverage`：全局行 91.22% / 分支 74.53% / 函数 89.09%，14 个关键文件门槛达标
+- `npm test`：303 例（302 通过 + 1 例 POSIX 专属跳过）
+- `npm run test:coverage`：全局行 91.23% / 分支 74.62% / 函数 89.13%，14 个关键文件门槛达标
 - 真实链路：`/ready?deep=1` 200、流式聊天读到 `[DONE]`、面板登录与鉴权正常
 
 **完整变更**：见仓库根目录 [CHANGELOG.md](../CHANGELOG.md)。

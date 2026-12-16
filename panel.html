@@ -2350,6 +2350,33 @@ html[data-ui="next"] #nextContent .console-shell > main {padding:24px;max-width:
 .qw-flex{display:flex;gap:8px;align-items:center}
 .qw-log{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.75}
 .qw-log .t{color:var(--dim-light)}
+/* 账号操作：低频动作收进「管理」弹层，避免一行七八个按钮 */
+.qw-log-stats{display:flex;gap:18px;flex-wrap:wrap;padding:10px 0 12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.qw-log-stats span{font-size:12px;color:var(--dim)}
+.qw-log-stats b{font-size:16px;color:var(--fg);font-variant-numeric:tabular-nums;margin-right:4px}
+.qw-log-stats .bad b{color:var(--bad)}
+.qw-log-list{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.qw-log-item{background:var(--panel);font-size:12.5px}
+.qw-log-item:hover{background:var(--accent-soft)}
+.qw-log-item.bad{background:var(--bad-soft)}
+.qw-log-item.bad:hover{background:var(--danger-bg)}
+.qw-log-item>summary{list-style:none;display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:14px;padding:11px 14px;cursor:pointer}
+.qw-log-item>summary::-webkit-details-marker{display:none}
+.qw-log-time{color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:11.5px;padding-top:1px}
+.qw-log-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.qw-log-head b{font-weight:600;color:var(--fg);font-family:ui-monospace,Consolas,monospace;font-size:11.5px;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qw-log-msg{color:var(--dim);margin-top:4px;line-height:1.55;word-break:break-word}
+.qw-log-meta{color:var(--dim);font-size:11.5px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.qw-log-chev{display:inline-block;margin-left:8px;color:var(--dim-light);transition:transform .15s ease}
+.qw-log-item[open] .qw-log-chev{transform:rotate(180deg)}
+.qw-log-raw{margin:0;padding:0 14px 12px 156px;max-height:260px;overflow:auto;font-family:ui-monospace,Consolas,monospace;
+  font-size:11px;line-height:1.6;color:var(--dim);white-space:pre-wrap;word-break:break-word}
+@media (max-width:760px){
+  .qw-log-item>summary{grid-template-columns:1fr}
+  .qw-log-meta{text-align:left}
+  .qw-log-raw{padding-left:14px}
+}
 .qw-toast{position:fixed;right:22px;bottom:22px;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:9px;font-size:12.5px;z-index:99;max-width:420px;box-shadow:0 6px 24px rgba(0,0,0,.2)}
 .qw-modal-mask{position:fixed;inset:0;background:var(--overlay-mask);display:flex;align-items:center;justify-content:center;z-index:80}
 .qw-modal{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:520px;max-width:94vw;max-height:86vh;overflow:auto;padding:20px 22px}
@@ -2378,8 +2405,15 @@ html[data-ui="next"] #nextContent .console-shell > main {padding:24px;max-width:
 .ug-legend{display:inline-flex;align-items:center;font-size:11.5px;color:var(--dim)}
 .ug-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
 .ug-plot{display:flex;align-items:flex-end;gap:2px;height:170px;padding:0 2px;border-bottom:1px solid var(--line)}
-.ug-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;min-width:2px}
-.ug-col:hover{background:var(--accent-soft)}
+.ug-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;min-width:2px;cursor:default}
+.ug-col:hover .ug-stack{filter:brightness(1.06)}
+.ug-tip{position:fixed;z-index:120;min-width:168px;padding:10px 12px;border-radius:9px;background:var(--panel);
+  border:1px solid var(--line-hover);box-shadow:var(--shadow-md);color:var(--fg);font-size:12px;
+  pointer-events:none;opacity:0;transform:translateY(-3px);transition:opacity .12s ease,transform .12s ease}
+.ug-tip.show{opacity:1;transform:none}
+.ug-tip-t{font-weight:650;margin-bottom:5px;color:var(--fg);font-variant-numeric:tabular-nums}
+.ug-tip-r{display:flex;justify-content:space-between;gap:22px;line-height:1.75;color:var(--dim)}
+.ug-tip-r b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
 .ug-stack{display:flex;flex-direction:column;justify-content:flex-end;height:100%;border-radius:3px 3px 0 0;overflow:hidden}
 .ug-seg{width:100%;min-height:1px}
 .ug-seg.in{background:var(--accent)}
@@ -2683,7 +2717,9 @@ async function renderOverview(){
   const trendBars = usage.byDay.map(d => {
     const ok = Math.max(0, d.n - d.err);
     const height = Math.round(d.n / maxDay * 100);
-    return `<div class="ug-col" title="${esc(d.day)} · ${fmt(d.n)} 次请求 · 失败 ${fmt(d.err)} · ${fmt(d.tokens)} Token">
+    const tip = { title: d.day, rows: [['请求', fmt(d.n) + ' 次'], ['失败', fmt(d.err) + ' 次'], ['Token', fmt(d.tokens)]] };
+    return `<div class="ug-col" data-tip="${esc(JSON.stringify(tip))}" aria-label="${esc(tip.title + ' 请求 ' + d.n + ' 失败 ' + d.err + ' Token ' + d.tokens)}"
+      onpointerenter="ugTipShow(this,event)" onpointermove="ugTipMove(event)" onpointerleave="ugTipHide()">
       <div class="ug-stack" style="height:${d.n ? Math.max(2, height) : 100}%">
         ${d.n ? `${d.err ? `<div class="ug-seg err" style="flex:${d.err}"></div>` : ''}${ok ? `<div class="ug-seg in" style="flex:${ok}"></div>` : ''}` : '<div class="ug-seg zero"></div>'}
       </div></div>`;
@@ -3008,7 +3044,7 @@ async function renderTest(){
           ${TEST_TABS.map(([id, name]) => `<button class="${id === TEST_KIND ? 'on' : ''}" onclick="testSwitch('${id}')">${name}</button>`).join('')}
         </div>
         <button class="qw-btn sm" onclick="testReload()">刷新目录</button>
-        <span class="qw-muted" style="font-size:12px">走网关账号池；结果与耗时同步写进日志</span>
+        <span class="qw-muted" style="font-size:12px">走网关账号池；媒体产物自动收录到「媒体」，结果与耗时同步写进日志</span>
       </div>
       <div id="testForm"></div>
     </div>
@@ -3454,10 +3490,7 @@ async function renderAccounts(){
             ${a.status==='circuit_open' ? `<button class="qw-btn sm" onclick="accAct('account/enable','${a.id}')">启用</button>` : ''}
             <button class="qw-btn sm" onclick="accAct('account/refresh','${a.id}')">刷新</button>
             <button class="qw-btn sm" onclick="accAct('account/claim','${a.id}')">领取</button>
-            <button class="qw-btn sm" onclick="redeemCode('${a.id}')">兑换</button>
-            <button class="qw-btn sm" onclick="pickIdentity('${a.id}')">身份</button>
-            <button class="qw-btn sm" onclick="accAct('account/fingerprint','${a.id}')">换指纹</button>
-            <button class="qw-btn sm" onclick="editOrg('${a.id}')">组织</button>
+            <button class="qw-btn sm" onclick="openAccMore('${a.id}')">管理</button>
             <button class="qw-btn sm danger" onclick="delAcc('${a.id}')">删除</button></td></tr>`).join('') : empty(6,'还没有账号，点上方「添加账号」')}
       </tbody></table></div>
     </div>
@@ -3476,6 +3509,24 @@ async function renderAccounts(){
 async function accAct(action, id){
   try{ const r = await api(action, {id}); toast('完成'); go('accounts'); }
   catch(e){ toast(e.message, true); }
+}
+function openAccMore(id){
+  const a = (STATE?.accounts || []).find(item => item.id === id) || {};
+  const mask = document.createElement('div');
+  mask.className = 'qw-modal-mask';
+  mask.innerHTML = `<div class="qw-modal" style="width:420px">
+    <h3>账号操作</h3>
+    <div class="qw-muted" style="font-size:12px;margin-bottom:12px">${esc(shortName(a))} · 低频操作集中在这里，避免操作列过挤。</div>
+    <div class="qw-flex" style="flex-direction:column;align-items:stretch;gap:8px">
+      <button class="qw-btn" style="text-align:left" onclick="this.closest('.qw-modal-mask').remove();redeemCode('${id}')">兑换码</button>
+      <button class="qw-btn" style="text-align:left" onclick="this.closest('.qw-modal-mask').remove();pickIdentity('${id}')">切换身份（个人 / 企业）</button>
+      <button class="qw-btn" style="text-align:left" onclick="this.closest('.qw-modal-mask').remove();accAct('account/fingerprint','${id}')">更换设备指纹</button>
+      <button class="qw-btn" style="text-align:left" onclick="this.closest('.qw-modal-mask').remove();editOrg('${id}')">设置组织 ID</button>
+    </div>
+    <div class="qw-flex" style="margin-top:14px;justify-content:flex-end">
+      <button class="qw-btn sm" onclick="this.closest('.qw-modal-mask').remove()">关闭</button>
+    </div></div>`;
+  document.body.appendChild(mask);
 }
 async function delAcc(id){ if(!confirm('确定从池里删除这个账号？'))return; await api('account/delete',{id}); go('accounts'); }
 function matrixRows(st){
@@ -3692,6 +3743,40 @@ async function exportUsageCsv(days){
   toast('已导出 ' + u.byDay.length + ' 天用量');
 }
 
+/** 柱状图悬浮提示：用自绘卡片替代原生 title（原生提示延迟长、样式灰且可能空白） */
+function ugTipShow(el, event){
+  let data = {}
+  try { data = JSON.parse(el.dataset.tip || '{}') } catch {}
+  if (!data.title) return
+  let tip = document.getElementById('ugTip')
+  if (!tip) {
+    tip = document.createElement('div')
+    tip.id = 'ugTip'
+    tip.className = 'ug-tip'
+    document.body.appendChild(tip)
+  }
+  tip.innerHTML = `<div class="ug-tip-t">${esc(data.title)}</div>` +
+    (data.rows || []).map(([k, v]) => `<div class="ug-tip-r"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')
+  tip.classList.add('show')
+  ugTipMove(event)
+}
+function ugTipMove(event){
+  const tip = document.getElementById('ugTip')
+  if (!tip || !tip.classList.contains('show')) return
+  const pad = 14
+  const w = tip.offsetWidth, h = tip.offsetHeight
+  let x = event.clientX + pad, y = event.clientY + pad
+  if (x + w > innerWidth - 8) x = event.clientX - w - pad
+  if (y + h > innerHeight - 8) y = event.clientY - h - pad
+  tip.style.left = Math.max(8, x) + 'px'
+  tip.style.top = Math.max(8, y) + 'px'
+}
+function ugTipHide(){
+  const tip = document.getElementById('ugTip')
+  if (tip) tip.classList.remove('show')
+}
+document.addEventListener('scroll', ugTipHide, true)
+
 /** 柱状图：Token（输入/输出堆叠）或请求数（成功/失败堆叠）；今天按小时 */
 function usageChart(u, metric){
   const hourly = u.days === 1;
@@ -3703,10 +3788,13 @@ function usageChart(u, metric){
   const step = rows.length > 24 ? 6 : rows.length > 16 ? 3 : rows.length > 9 ? 2 : 1;
   const bars = rows.map(r => {
     const total = value(r);
+    const title = hourly ? r.label + ':00' : r.label;
     const tip = metric === 'tokens'
-      ? `${hourly ? r.label + ':00' : r.label} · Token ${fmt(r.tin + r.tout || r.total)}（入 ${fmt(r.tin)} / 出 ${fmt(r.tout)}） · 请求 ${fmt(r.n)}`
-      : `${hourly ? r.label + ':00' : r.label} · 请求 ${fmt(r.n)} · 失败 ${fmt(r.err)}`;
-    if (!total) return `<div class="ug-col" title="${esc(tip)}"><div class="ug-stack" style="height:100%"><div class="ug-seg zero"></div></div></div>`;
+      ? { title, rows: [['Token', fmt(r.tin + r.tout || r.total)], ['输入', fmt(r.tin)], ['输出', fmt(r.tout)], ['请求', fmt(r.n) + ' 次']] }
+      : { title, rows: [['请求', fmt(r.n) + ' 次'], ['失败', fmt(r.err) + ' 次']] };
+    const attrs = `data-tip="${esc(JSON.stringify(tip))}" aria-label="${esc(title + ' ' + tip.rows.map(([k, v]) => k + ' ' + v).join(' '))}"
+      onpointerenter="ugTipShow(this,event)" onpointermove="ugTipMove(event)" onpointerleave="ugTipHide()"`;
+    if (!total) return `<div class="ug-col" ${attrs}><div class="ug-stack" style="height:100%"><div class="ug-seg zero"></div></div></div>`;
     const height = Math.max(2, Math.round(total / maxValue * 100));
     let segs;
     if (metric === 'tokens') {
@@ -3718,7 +3806,7 @@ function usageChart(u, metric){
       const ok = Math.max(0, r.n - r.err);
       segs = `${r.err ? `<div class="ug-seg err" style="flex:${r.err}"></div>` : ''}${ok ? `<div class="ug-seg in" style="flex:${ok}"></div>` : ''}`;
     }
-    return `<div class="ug-col" title="${esc(tip)}"><div class="ug-stack" style="height:${height}%">${segs}</div></div>`;
+    return `<div class="ug-col" ${attrs}><div class="ug-stack" style="height:${height}%">${segs}</div></div>`;
   }).join('');
   const labels = rows.map((r, i) => `<span>${i % step === 0 ? r.label : ''}</span>`).join('');
   const legend = metric === 'tokens'
@@ -4049,34 +4137,78 @@ let LOG_TIMER = null;
 async function renderLogs(){
   const r = await api('logs?n=300');
   const all = r.logs || [];
-  const types = [...new Set(all.map(l => l.type).filter(Boolean))].sort();
+  const typeCount = new Map();
+  for (const item of all) typeCount.set(item.type || 'log', (typeCount.get(item.type || 'log') || 0) + 1);
+  const types = [...typeCount.keys()].sort();
   const keep = l => (!LOG_FILTER.type || l.type === LOG_FILTER.type)
     && (!LOG_FILTER.q || JSON.stringify(l).toLowerCase().includes(LOG_FILTER.q.toLowerCase()));
   const rows = all.filter(keep);
+  const badCount = rows.filter(isBadLog).length;
   const host = sysBody();
   host.innerHTML = `
     <div class="qw-sec">
       <div class="qw-toolbar"><h3 style="margin:0">运行日志</h3>
         <select class="qw-input" style="width:150px" onchange="logSetType(this.value)">
           <option value="">全部类型</option>
-          ${types.map(t => `<option value="${esc(t)}" ${t === LOG_FILTER.type ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+          ${types.map(t => `<option value="${esc(t)}" ${t === LOG_FILTER.type ? 'selected' : ''}>${esc(t)}（${typeCount.get(t)}）</option>`).join('')}
         </select>
-        <input class="qw-input" style="width:200px" placeholder="搜索模型 / Key / 错误" value="${esc(LOG_FILTER.q)}"
+        <input class="qw-input" style="width:220px" placeholder="搜索模型 / Key / 错误" value="${esc(LOG_FILTER.q)}"
                onchange="logSetQuery(this.value)">
         <button class="qw-btn sm" onclick="renderLogs()">刷新</button>
         <label class="qw-flex" style="font-size:12px;color:var(--dim)">
           <input type="checkbox" ${LOG_FILTER.auto ? 'checked' : ''} onchange="logSetAuto(this.checked)"> 自动刷新（5s）</label>
-        <span class="qw-muted" style="font-size:12px">显示 ${fmt(rows.length)} / ${fmt(all.length)} 条</span></div>
-      <div class="qw-code qw-log" style="max-height:60vh;overflow:auto">${rows.length ? rows.map(l=>{
-        const ts = l.ts ? new Date(l.ts).toLocaleString('zh-CN',{hour12:false}) : '';
-        const bad = String(l.type || '').endsWith('_error') || l.ok === false;
-        const extra = [l.model, l.upstream && l.upstream !== l.model ? '→' + l.upstream : '', l.key || l.account, l.mediaType,
-          l.tokens ? l.tokens + ' tok' : '', l.ttft ? 'ttft ' + l.ttft + 'ms' : '', l.ms ? fmt(l.ms) + 'ms' : '',
-          l.status ? 'HTTP ' + l.status : ''].filter(Boolean).join('  ');
-        return `<div style="${bad ? 'color:var(--bad)' : ''}"><span class="t">${ts}</span>  ${esc(l.type||'')}  ${esc(extra)}  ${esc(l.error||l.msg||'')}</div>`;
-      }).join('') : '<div class="qw-empty">没有匹配的日志</div>'}</div>
+      </div>
+      <div class="qw-log-stats">
+        <span><b>${fmt(rows.length)}</b> 条匹配</span>
+        <span>共 <b>${fmt(all.length)}</b> 条</span>
+        <span class="bad"><b>${fmt(badCount)}</b> 条异常</span>
+        <span>类型 <b>${fmt(new Set(rows.map(item => item.type || 'log')).size)}</b> 种</span>
+      </div>
+      <div class="qw-log-list">${rows.length ? rows.map(logItemHtml).join('') : '<div class="qw-empty">没有匹配的日志</div>'}</div>
     </div>`;
   logAutoRefresh();
+}
+
+function isBadLog(l){
+  return String(l?.type || '').endsWith('_error') || l?.ok === false || Number(l?.status) >= 400
+}
+
+function logTimestamp(ts){
+  const n = Number(ts)
+  if (!Number.isFinite(n) || n <= 0) return '—'
+  const d = new Date(n)
+  const p = v => String(v).padStart(2, '0')
+  return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
+}
+
+function logItemHtml(l){
+  const bad = isBadLog(l)
+  const who = l.key || l.account || l.by || ''
+  const object = l.model || l.mediaType || l.action || l.op || l.target || ''
+  const upstream = l.upstream && l.upstream !== l.model ? l.upstream : ''
+  const meta = [
+    l.status ? 'HTTP ' + l.status : '',
+    l.ms ? fmt(l.ms) + ' ms' : '',
+    l.tokens ? fmt(l.tokens) + ' tok' : '',
+    l.ttft ? '首字 ' + fmt(l.ttft) + ' ms' : '',
+  ].filter(Boolean).join(' · ')
+  const message = l.error || l.msg || l.reason || [l.action, l.op, l.target, l.media].filter(Boolean).join(' · ')
+  return `<details class="qw-log-item${bad ? ' bad' : ''}">
+    <summary>
+      <div class="qw-log-time">${esc(logTimestamp(l.ts))}</div>
+      <div style="min-width:0">
+        <div class="qw-log-head">
+          <span class="qw-tag${bad ? ' bad' : ''}">${esc(l.type || 'log')}</span>
+          ${object ? `<b title="${esc(object)}">${esc(object)}</b>` : ''}
+          ${upstream ? `<span class="qw-muted" style="font-size:11.5px">→ ${esc(upstream)}</span>` : ''}
+          ${who ? `<span class="qw-muted" style="font-size:11.5px">${esc(who)}</span>` : ''}
+        </div>
+        ${message ? `<div class="qw-log-msg">${esc(message)}</div>` : ''}
+      </div>
+      <div class="qw-log-meta">${esc(meta || '—')}<span class="qw-log-chev">⌄</span></div>
+    </summary>
+    <pre class="qw-log-raw">${esc(JSON.stringify(l, null, 2))}</pre>
+  </details>`
 }
 function logAutoRefresh(){
   if (LOG_TIMER) { clearInterval(LOG_TIMER); LOG_TIMER = null }

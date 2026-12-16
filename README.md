@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](package.json)
-[![tests](https://img.shields.io/badge/tests-46%20files%20%2F%20301%20cases-brightgreen.svg)](tests/)
+[![tests](https://img.shields.io/badge/tests-46%20files%20%2F%20303%20cases-brightgreen.svg)](tests/)
 [![CI](https://github.com/finaldemo/qwenworktoapi/actions/workflows/test.yml/badge.svg)](https://github.com/finaldemo/qwenworktoapi/actions/workflows/test.yml)
 
 把**千问办公**（QwenWork）的办公积分变成标准、**OpenAI 兼容 API**，自带实时控制台。
@@ -339,7 +339,7 @@ curl -X POST http://127.0.0.1:12345/admin/api/fallbacks \
 
 ### 媒体产物画廊
 
-生图 / 图片编辑 / 音乐 / 视频成功后自动收录：索引 `media-gallery.json` 文档，产物下载到 `data/media/`
+生图 / 图片编辑 / 音乐 / 视频成功后自动收录（含「模型测试」里产生的产物）：索引 `media-gallery.json` 文档，产物下载到 `data/media/`
 （`QW_GALLERY_SAVE_FILES=false` 只存链接，`QW_GALLERY_MAX_BYTES` 控制单文件上限）。
 上游链接会过期，本地落盘保证面板过几天还能打开。
 
@@ -469,7 +469,7 @@ SQLite / JSON 两种模式都支持），重启后按 `PANEL_PASSWORD` 重建管
 - 路线与边界：[ROADMAP.md](ROADMAP.md)。
 
 ```bash
-npm test             # 301 例单测 + HTTP 集成测试（node:test；Windows 上 1 例 POSIX 专属跳过）
+npm test             # 303 例单测 + HTTP 集成测试（node:test；Windows 上 1 例 POSIX 专属跳过）
 npm run test:coverage # 覆盖率门禁：全局行 80 / 分支 65 / 函数 80，另有 14 个关键文件的单文件门槛（scripts/coverage-gate.mjs）
 npm run smoke:live   # 真机冒烟（需 QW_LIVE_KEY；打真实上游，可选）
 npm run check        # 全量语法检查（scripts/check-syntax.mjs）

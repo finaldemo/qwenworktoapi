@@ -20,6 +20,7 @@
 - `/v1/images/generations`、`/v1/images/edits`、`/v1/videos`、`/v1/videos/{id}/content`、`/v1/audio/music`。
 - 旧版 OpenAPI 与 MaaS 双通道按目录元数据自动分流；提交与轮询分离，轮询失败不重复提交；
   支持 `Idempotency-Key` 24 小时复用；媒体任务 TTL 清理与画廊本地落盘。
+- 面板模型测试的媒体产物与 `/v1` 一样自动收录画廊（按任务去重，重复轮询不重复记录）。
 
 ### 账号池与可靠性
 
@@ -66,5 +67,5 @@
 ### 验证
 
 - `npm run check`：107 个文件语法通过。
-- `npm test`：301 例（300 通过 + 1 例 POSIX 专属跳过）。
-- `npm run test:coverage`：全局行 91.22% / 分支 74.53% / 函数 89.09%，14 个关键文件门槛达标。
+- `npm test`：303 例（302 通过 + 1 例 POSIX 专属跳过）。
+- `npm run test:coverage`：全局行 91.23% / 分支 74.62% / 函数 89.13%，14 个关键文件门槛达标。

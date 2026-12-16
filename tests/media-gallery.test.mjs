@@ -51,6 +51,21 @@ test('record：写入索引并按 content-type 落盘（新→旧排序）', asy
   rmSync(dir, { recursive: true, force: true })
 })
 
+test('record：同一 taskId 重复记录不会重复入画廊（轮询/异步补录幂等）', async () => {
+  const dir = tempDir()
+  const gallery = new MediaGallery(dir, { fetchImpl: fakeFetch(1), saveFiles: false })
+  const artifacts = [{ url: 'https://cdn.example.com/same.png' }]
+  const first = await gallery.record({ taskId: 'task-same', type: 'image', prompt: 'p', artifacts })
+  assert.equal(first.length, 1)
+  const again = await gallery.record({ taskId: 'task-same', type: 'image', prompt: 'p', artifacts })
+  assert.deepEqual(again, [])
+  assert.equal(gallery.list().length, 1)
+  // 不同 taskId 的相同 URL 仍各自记录
+  await gallery.record({ taskId: 'task-other', type: 'image', artifacts })
+  assert.equal(gallery.list().length, 2)
+  rmSync(dir, { recursive: true, force: true })
+})
+
 test('record：下载失败/超限时不落盘，但索引和原始 URL 保留', async () => {
   const dir = tempDir()
   const gallery = new MediaGallery(dir, { maxBytes: 4, fetchImpl: fakeFetch(400) })
