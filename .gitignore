@@ -1,0 +1,14 @@
+node_modules/
+data/
+*.wasm
+*.bak-*
+*.bak
+__pycache__/
+.env
+.DS_Store
+.cache/
+backups/
+launcher.log
+state.json.bad-*
+tests/.tmp-log/
+tests/.tmp-panel/

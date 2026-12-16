@@ -1,0 +1,367 @@
+{
+  "clientVersion": "2.6.1",
+  "source": "desktop-chat-modes(2026-12-15)+内置兜底",
+  "schemaVersion": 2,
+  "upstreams": {
+    "flash": {
+      "name": "标准",
+      "display": "标准",
+      "en": "Standard",
+      "reasoning": true,
+      "tool_call": true,
+      "vision": true,
+      "context": 1000000,
+      "output": 8192,
+      "contextConfig": {
+        "1M": 1000000,
+        "200K": 200000,
+        "400K": 400000
+      },
+      "efforts": [],
+      "price": 0.1,
+      "frontier": false,
+      "default": true,
+      "format": "openai/chat-completions",
+      "harness": "oc"
+    },
+    "pro": {
+      "name": "高级",
+      "display": "高级",
+      "en": "Pro",
+      "reasoning": true,
+      "tool_call": true,
+      "vision": false,
+      "context": 1000000,
+      "output": 8192,
+      "contextConfig": {
+        "1M": 1000000,
+        "200K": 200000,
+        "400K": 400000
+      },
+      "efforts": [
+        "high"
+      ],
+      "price": 1,
+      "frontier": false,
+      "default": false,
+      "format": "openai/chat-completions",
+      "harness": "oc"
+    },
+    "qwen4-max": {
+      "name": "Qwen4-Max",
+      "display": "Qwen4-Max",
+      "en": "Qwen4-Max",
+      "reasoning": true,
+      "tool_call": true,
+      "vision": true,
+      "context": 1000000,
+      "output": 8192,
+      "contextConfig": {
+        "1M": 1000000,
+        "20k": 200000
+      },
+      "efforts": [
+        "high",
+        "max",
+        "low"
+      ],
+      "price": 1.6,
+      "frontier": true,
+      "default": false,
+      "format": "anthropic/messages",
+      "harness": "oc"
+    },
+    "qwen3.8-max-preview": {
+      "name": "Qwen3.8-Max",
+      "display": "Qwen3.8-Max",
+      "en": "Qwen3.8-Max",
+      "reasoning": true,
+      "tool_call": true,
+      "vision": true,
+      "context": 1000000,
+      "output": 8192,
+      "contextConfig": {
+        "1M": 1000000,
+        "200K": 200000,
+        "400K": 400000
+      },
+      "efforts": [
+        "medium",
+        "xhigh",
+        "low"
+      ],
+      "price": 1.8,
+      "frontier": true,
+      "default": false,
+      "format": "openai/chat-completions",
+      "harness": "oc"
+    },
+    "qwen3.8-flash": {
+      "name": "Qwen3.8-Flash",
+      "display": "Qwen3.8-Flash",
+      "en": "Qwen3.8-Flash",
+      "reasoning": true,
+      "tool_call": true,
+      "vision": true,
+      "context": 1000000,
+      "output": 8192,
+      "contextConfig": {
+        "1M": 1000000
+      },
+      "efforts": [
+        "medium",
+        "xhigh",
+        "low"
+      ],
+      "price": 0.1,
+      "frontier": true,
+      "default": false,
+      "format": "openai/chat-completions",
+      "harness": "oc"
+    },
+    "minimax-m4": {
+      "name": "MiniMax-M4",
+      "display": "MiniMax-M4",
+      "en": "MiniMax-M4",
+      "reasoning": true,
+      "tool_call": true,
+      "vision": false,
+      "context": 500000,
+      "output": 8192,
+      "contextConfig": {
+        "50K": 500000
+      },
+      "efforts": [
+        "low",
+        "high"
+      ],
+      "price": 0.64,
+      "frontier": true,
+      "default": false,
+      "format": "anthropic/messages",
+      "harness": "oc"
+    },
+    "step-5": {
+      "name": "Step-5",
+      "display": "Step-5",
+      "en": "Step-5",
+      "reasoning": true,
+      "tool_call": true,
+      "vision": true,
+      "context": 1000000,
+      "output": 8192,
+      "contextConfig": {
+        "1M": 1000000
+      },
+      "efforts": [
+        "medium",
+        "high",
+        "low"
+      ],
+      "price": 0.7,
+      "frontier": true,
+      "default": false,
+      "format": "openai/chat-completions",
+      "harness": "oc"
+    },
+    "glm-5.4": {
+      "name": "GLM-5.4",
+      "display": "GLM-5.4",
+      "en": "GLM-5.4",
+      "reasoning": true,
+      "tool_call": true,
+      "vision": false,
+      "context": 1000000,
+      "output": 8192,
+      "contextConfig": {
+        "1M": 1000000
+      },
+      "efforts": [
+        "high",
+        "max",
+        "low"
+      ],
+      "price": 1.2,
+      "frontier": true,
+      "default": false,
+      "format": "openai/chat-completions",
+      "harness": "oc"
+    },
+    "ling-3.1-flash": {
+      "name": "Ling-3.1-Flash",
+      "display": "Ling-3.1-Flash",
+      "en": "Ling-3.1-Flash",
+      "reasoning": true,
+      "tool_call": true,
+      "vision": false,
+      "context": 1000000,
+      "output": 8192,
+      "contextConfig": {
+        "1M": 1000000
+      },
+      "efforts": [],
+      "price": 0.1,
+      "frontier": true,
+      "default": false,
+      "format": "openai/chat-completions",
+      "harness": "oc"
+    },
+    "deepseek-flash": {
+      "name": "DeepSeek-V4.1-Flash",
+      "display": "DeepSeek-V4.1-Flash",
+      "en": "DeepSeek-V4.1-Flash",
+      "reasoning": true,
+      "tool_call": true,
+      "vision": true,
+      "context": 1000000,
+      "output": 8192,
+      "contextConfig": {
+        "1M": 1000000,
+        "200K": 200000,
+        "400K": 400000
+      },
+      "efforts": [
+        "high",
+        "max",
+        "low"
+      ],
+      "price": 0.1,
+      "frontier": true,
+      "default": false,
+      "format": "openai/chat-completions",
+      "harness": "oc"
+    },
+    "deepseek-v4-pro": {
+      "name": "Deepseek-V4-Pro",
+      "display": "Deepseek-V4-Pro",
+      "en": "Deepseek-V4-Pro",
+      "reasoning": true,
+      "tool_call": true,
+      "vision": false,
+      "context": 1000000,
+      "output": 8192,
+      "contextConfig": {
+        "1M": 1000000,
+        "200K": 200000,
+        "400K": 400000
+      },
+      "efforts": [
+        "high",
+        "max",
+        "low"
+      ],
+      "price": 0.2,
+      "frontier": true,
+      "default": false,
+      "format": "openai/chat-completions",
+      "harness": "oc"
+    },
+    "glm-5.3": {
+      "name": "GLM-5.3",
+      "display": "GLM-5.3",
+      "en": "GLM-5.3",
+      "reasoning": true,
+      "tool_call": true,
+      "vision": false,
+      "context": 1000000,
+      "output": 8192,
+      "contextConfig": {
+        "1M": 1000000,
+        "200K": 200000,
+        "400K": 400000
+      },
+      "efforts": [
+        "high",
+        "max",
+        "low"
+      ],
+      "price": 1.2,
+      "frontier": true,
+      "default": false,
+      "format": "openai/chat-completions",
+      "harness": "oc"
+    },
+    "glm-5.3-flash": {
+      "name": "GLM-5.3-Flash",
+      "display": "GLM-5.3-Flash",
+      "en": "GLM-5.3-Flash",
+      "reasoning": true,
+      "tool_call": true,
+      "vision": false,
+      "context": 1000000,
+      "output": 8192,
+      "contextConfig": {
+        "1M": 1000000
+      },
+      "efforts": [
+        "high",
+        "max",
+        "low"
+      ],
+      "price": 0.2,
+      "frontier": true,
+      "default": false,
+      "format": "openai/chat-completions",
+      "harness": "oc"
+    },
+    "kimi-k3.1-pro": {
+      "name": "Kimi-K3.1-Pro",
+      "display": "Kimi-K3.1-Pro",
+      "en": "Kimi-K3.1-Pro",
+      "reasoning": true,
+      "tool_call": true,
+      "vision": true,
+      "context": 1000000,
+      "output": 8192,
+      "contextConfig": {
+        "1M": 1000000
+      },
+      "efforts": [
+        "high",
+        "max",
+        "low"
+      ],
+      "price": 2.4,
+      "frontier": true,
+      "default": false,
+      "format": "openai/chat-completions",
+      "harness": "oc"
+    },
+    "minimax-m3.1-flash": {
+      "name": "MiniMax-M3.1-Flash",
+      "display": "MiniMax-M3.1-Flash",
+      "en": "MiniMax-M3.1-Flash",
+      "reasoning": true,
+      "tool_call": true,
+      "vision": true,
+      "context": 1000000,
+      "output": 8192,
+      "contextConfig": {
+        "1M": 1000000
+      },
+      "efforts": [
+        "medium",
+        "high",
+        "low"
+      ],
+      "price": 0.8,
+      "frontier": true,
+      "default": false,
+      "format": "anthropic/messages",
+      "harness": "oc"
+    }
+  },
+  "aliases": {
+    "qwen3.8max": "qwen3.8-max-preview",
+    "qwen3.8": "qwen3.8-max-preview",
+    "qwen3.8-max": "qwen3.8-max-preview",
+    "deepseek-v4.1-flash": "deepseek-flash",
+    "deepseek-v4-flash": "deepseek-flash",
+    "qwen4-max-preview": "qwen4-max",
+    "step-5-preview": "step-5",
+    "qwenwork-lite": "flash",
+    "qwenwork-standard": "flash",
+    "qwenwork-advanced": "pro",
+    "qwenwork-ultimate": "qwen4-max"
+  }
+}

@@ -1,0 +1,27 @@
+services:
+  gateway:
+    build: .
+    image: qwenworktoapi:latest
+    container_name: qwenworktoapi
+    restart: unless-stopped
+    ports:
+      - "12345:12345"
+    environment:
+      # 首次启动会用它作为初始密码（登录后强制改密）。不设则用内置默认值并打印警告。
+      PANEL_PASSWORD: "${PANEL_PASSWORD:-}"
+      # 反向代理后面部署时打开：登录限速按 X-Forwarded-For 的首个地址计算
+      QW_TRUST_PROXY: "${QW_TRUST_PROXY:-0}"
+      # 每账号并发上限（并发全压一个号最容易被上游限流）
+      QW_ACCOUNT_MAX_CONCURRENCY: "${QW_ACCOUNT_MAX_CONCURRENCY:-4}"
+      # 想给 /metrics 加保护就设一个随机串，Prometheus 侧用 Bearer 抓取
+      QW_METRICS_TOKEN: "${QW_METRICS_TOKEN:-}"
+    volumes:
+      - ./data:/data
+      # 签名组件不随镜像分发：先在宿主机 node scripts/fetch-wasm.mjs 准备好
+      - ./qoder_auth_wasm_bg.wasm:/app/qoder_auth_wasm_bg.wasm:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:12345/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>千问办公反代 · 把千问办公变成 OpenAI 兼容 API</title>
+<meta name="description" content="QwenWorkToApi：个人自用的千问办公反代，把千问办公客户端协议转换成 OpenAI 兼容接口，支持 15 个官方模型、流式输出、账号池和本地管理面板。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%237c5cff'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='sans-serif'>千</text></svg>">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#0a0c11; --bg2:#0e1118; --card:#12161f; --card2:#161b26; --line:#232838;
+  --fg:#e8eaf2; --dim:#a3aabc; --dim2:#7d8497;
+  --accent:#7c5cff; --accent2:#22d3ee; --ok:#34d399; --warn:#fbbf24;
+  --code:#0b0e15;
+  --max:1120px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:78px}
+section[id]{scroll-margin-top:78px}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.grad{background:linear-gradient(100deg,#8f74ff,#22d3ee 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* nav */
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(10,12,17,.72);border-bottom:1px solid var(--line)}
+nav .inner{max-width:var(--max);margin:0 auto;padding:0 24px;height:62px;display:flex;align-items:center;gap:26px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em}
+.brand .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#7c5cff,#22d3ee);display:grid;place-items:center;font-size:14px;color:#fff}
+nav .links{display:flex;gap:22px;font-size:13.5px;color:var(--dim)}
+nav .links a:hover{color:var(--fg)}
+nav .right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:9px;border:1px solid var(--line);font-size:13.5px;color:var(--fg);background:var(--card);transition:.16s}
+.btn:hover{border-color:#39405a;transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,#7c5cff,#6a4cf0);border-color:transparent;color:#fff;font-weight:600}
+.btn.primary:hover{box-shadow:0 8px 24px rgba(124,92,255,.35)}
+
+/* hero */
+header{position:relative;overflow:hidden;padding:76px 0 60px}
+header:before{content:"";position:absolute;inset:-40% 0 auto 50%;width:900px;height:900px;transform:translateX(-50%);
+  background:radial-gradient(circle,rgba(124,92,255,.22),transparent 62%);pointer-events:none}
+header:after{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;opacity:.16;mask-image:radial-gradient(circle at 50% 30%,#000 20%,transparent 72%);pointer-events:none}
+.hero{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);border:1px solid var(--line);background:var(--card);
+  padding:5px 12px;border-radius:20px;margin-bottom:20px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+h1{font-size:44px;line-height:1.18;letter-spacing:-.035em;margin:0 0 18px;font-weight:800}
+.lead{font-size:15.5px;color:var(--dim);max-width:520px;margin:0 0 26px;text-wrap:pretty}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.meta{display:flex;gap:22px;margin-top:30px;font-size:12.5px;color:var(--dim2)}
+.meta b{display:block;color:var(--fg);font-size:19px;font-weight:700;letter-spacing:-.02em}
+
+/* code card */
+.codecard{background:linear-gradient(180deg,#141926,#0f131c);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.codecard .bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);background:#0d111a}
+.codecard .bar span{width:9px;height:9px;border-radius:50%;background:#2b3244}
+.codecard .bar b{margin-left:8px;font-size:11.5px;color:var(--dim2);font-weight:500}
+pre{margin:0;padding:18px 20px;overflow:auto;font:13px/1.75 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;color:#c9d1e4;background:var(--code)}
+.k{color:#c084fc}.s{color:#7dd3fc}.c{color:#5b6478}.n{color:#fbbf24}
+
+/* sections */
+section{padding:64px 0;border-top:1px solid var(--line)}
+.sec-head{max-width:660px;margin-bottom:34px}
+.sec-head h2{font-size:27px;letter-spacing:-.03em;margin:0 0 10px;font-weight:750}
+.sec-head p{color:var(--dim);margin:0;font-size:14.5px;text-wrap:pretty}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;transition:.18s}
+.feat:hover{border-color:#343c55;background:var(--card2);transform:translateY(-2px)}
+.feat .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;margin-bottom:13px;
+  background:rgba(124,92,255,.12);border:1px solid rgba(124,92,255,.25);color:#a48bff}
+.feat h3{margin:0 0 6px;font-size:14.5px;font-weight:650}
+.feat p{margin:0;font-size:13px;color:var(--dim);line-height:1.65}
+
+/* models */
+.fam{margin-bottom:22px}
+.fam .lbl{font-size:12px;color:var(--dim2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:12px/1 ui-monospace,Consolas,monospace;padding:7px 11px;border-radius:7px;background:var(--card);border:1px solid var(--line);color:#c3c9dc}
+.chip.hot{border-color:rgba(124,92,255,.4);background:rgba(124,92,255,.1);color:#c4b5fd}
+.chip small{color:var(--dim2);margin-left:6px;font-family:inherit}
+
+/* steps */
+.step{display:grid;grid-template-columns:38px 1fr;gap:16px;margin-bottom:26px}
+.step .no{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;
+  background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.3);color:#b9a6ff}
+.step h3{margin:3px 0 8px;font-size:15px}
+.step p{margin:0 0 10px;color:var(--dim);font-size:13.5px}
+.step pre{border:1px solid var(--line);border-radius:10px}
+
+/* shots */
+.shot{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);margin-bottom:16px}
+.shot img{display:block;width:100%;height:auto}
+.shot .cap{padding:11px 16px;font-size:12.5px;color:var(--dim);border-top:1px solid var(--line);display:flex;justify-content:space-between}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tabs button{appearance:none;cursor:pointer;font:inherit;font-size:13px;padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--dim)}
+.tabs button.on{background:rgba(124,92,255,.14);border-color:rgba(124,92,255,.45);color:#c4b5fd}
+
+/* notes */
+.note{display:flex;gap:12px;padding:14px 16px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--dim);margin-bottom:10px}
+.note b{color:var(--fg);font-weight:600}
+.note.warn{border-color:rgba(251,191,36,.28);background:rgba(251,191,36,.06)}
+
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim2);font-size:12.5px}
+footer .inner{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:var(--max);margin:0 auto;padding:0 24px}
+footer a:hover{color:var(--fg)}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;gap:34px}
+  h1{font-size:33px}
+  .grid3,.grid2{grid-template-columns:1fr}
+  nav .links{display:none}
+  header{padding:52px 0 44px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <a class="brand" href="#top"><span class="mark">千</span>千问办公反代</a>
+    <div class="links">
+      <a href="#features">特性</a><a href="#models">模型</a><a href="#start">快速开始</a>
+      <a href="#panel">面板</a><a href="#notes">说明</a>
+    </div>
+    <div class="right">
+      <a class="btn" href="https://github.com/finaldemo/qwenworktoapi" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </div>
+</nav>
+
+<header id="top">
+  <div class="wrap hero">
+    <div>
+      <div class="eyebrow"><i></i>OpenAI 兼容 · 自托管 · 已接入 15 个官方模型</div>
+      <h1>把千问办公<br><span class="grad">变成你自己的 API</span></h1>
+      <p class="lead">
+        QwenWorkToApi 是一个自托管的千问办公反代：把千问办公客户端的协议转换成标准的
+        <code>/v1/chat/completions</code>，任何支持自定义 base_url 的客户端、插件、脚本都能直接用。
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="#start">快速开始
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn" href="#panel">看看控制面板</a>
+      </div>
+      <div class="meta">
+        <div><b>15 + 11</b>档位与别名</div>
+        <div><b>OpenAI</b>协议兼容</div>
+        <div><b>SSE</b>流式输出</div>
+        <div><b>0 依赖</b>纯 Node</div>
+      </div>
+    </div>
+    <div class="codecard">
+      <div class="bar"><span></span><span></span><span></span><b>curl</b></div>
+<pre><span class="c"># 换成你自己的网关地址和 Key</span>
+curl https://your-host/v1/chat/completions \
+  -H <span class="s">"Authorization: Bearer sk-qw-..."</span> \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{
+    "model": "qwen3.8max",
+    "messages": [{"role":"user","content":"你好"}],
+    "stream": true
+  }'</span>
+
+<span class="c"># 返回标准的 OpenAI 结构</span>
+{
+  <span class="k">"object"</span>: <span class="s">"chat.completion.chunk"</span>,
+  <span class="k">"choices"</span>: [{ <span class="k">"delta"</span>: { <span class="k">"content"</span>: <span class="s">"你好！"</span> } }]
+}</pre>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>它做了什么</h2>
+      <p>协议转换只是起点。真正麻烦的登录态、设备指纹、限流和账号轮换，网关里都已经处理好了。</p>
+    </div>
+    <div class="grid3">
+      <div class="feat">
+        <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 5l-2 14"/></svg></div>
+        <h3>OpenAI 兼容</h3>
+        <p>支持 <code>/v1/chat/completions</code> 与 <code>/v1/models</code>，非流式和 SSE 流式都能跑，无需改客户端代码。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.4-3.2 2.4-5 5.5-5s5.1 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/></svg></div>
+        <h3>账号池轮换</h3>
+        <p>多个账号自动做优先级排序，额度用尽、鉴权失败自动切下一个，并对失败账号做冷却。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+        <h3>设备指纹</h3>
+        <p>每个账号绑定一台固定设备（平台、架构、客户端版本、machineId），支持一键换指纹重新签发。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg></div>
+        <h3>自动续期</h3>
+        <p>access token 过期用 refresh token 静默续期，续期也失效才标记账号异常，不影响其他账号。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h5"/></svg></div>
+        <h3>可视化面板</h3>
+        <p>账号、余额、API Key、模型目录、用量、日志一个面板全看完，还有聊天/生图/视频/音乐的模型测试与逐模型自检。</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v3M12 18v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h3>零外部依赖</h3>
+        <p>单个 Node 进程 + 一个 data 目录，systemd / pm2 / docker 都能跑；默认用内置 SQLite（node:sqlite）单文件，也可切回 JSON，无需外部数据库。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="models">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>支持的模型</h2>
+      <p>以下 15 个官方模型已在线上实测可用（另有 11 个兼容别名），客户端里直接写这里的名字即可。</p>
+    </div>
+
+    <div class="fam">
+      <div class="lbl">通义千问 / 办公档位</div>
+      <div class="chips">
+        <span class="chip hot">flash</span><span class="chip hot">pro</span><span class="chip hot">qwen4-max</span>
+        <span class="chip">qwen3.8-max-preview</span><span class="chip">qwen3.8-flash</span>
+      </div>
+    </div>
+
+    <div class="fam">
+      <div class="lbl">DeepSeek</div>
+      <div class="chips">
+        <span class="chip hot">deepseek-flash</span><span class="chip">deepseek-v4-pro</span>
+      </div>
+    </div>
+
+    <div class="fam">
+      <div class="lbl">第三方</div>
+      <div class="chips">
+        <span class="chip">glm-5.4</span><span class="chip">glm-5.3</span><span class="chip">glm-5.3-flash</span>
+        <span class="chip">kimi-k3.1-pro</span><span class="chip">minimax-m4</span><span class="chip">minimax-m3.1-flash</span>
+        <span class="chip">step-5</span><span class="chip">ling-3.1-flash</span>
+      </div>
+    </div>
+
+    <div class="note">
+      <span>ℹ️</span>
+      <div>兼容别名如 <code>qwen3.8max</code>、<code>qwenwork-advanced</code>、<code>qwenwork-ultimate</code> 仍可调用（分别指向 qwen3.8-max-preview / pro / qwen4-max）。是否可用取决于账号套餐。</div>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>快速开始</h2>
+      <p>三步：起服务 → 加账号 → 客户端接入。签名组件从你自己的千问办公客户端里取，仓库不携带。</p>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div>
+        <div class="step">
+          <div class="no">1</div>
+          <div>
+            <h3>启动网关</h3>
+            <p>需要 Node 22.5 以上（默认使用内置 node:sqlite），只需要一个目录和一个数据文件。</p>
+<pre><span class="c"># 拉代码</span>
+git clone https://github.com/finaldemo/qwenworktoapi.git
+cd qwenworktoapi
+
+<span class="c"># 从本机客户端复制签名组件（wasm 不入库）</span>
+node scripts/fetch-wasm.mjs
+
+<span class="c"># 直接跑（零依赖，默认 12345 端口）</span>
+<span class="k">PORT</span>=12345 <span class="k">HOST</span>=127.0.0.1 node server.mjs</pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="no">2</div>
+          <div>
+            <h3>加一个账号</h3>
+            <p>打开 <code>/admin</code> 面板，用「授权登录」扫码，或把客户端里的 access token 粘进「粘贴 Token 导入」。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="no">3</div>
+          <div>
+            <h3>客户端接入</h3>
+            <p>新建自定义 OpenAI 服务：Base URL 填 <code>https://你的域名/v1</code>，Key 用面板里生成的 <code>sk-qw-...</code>，模型名照抄上面的列表。</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="codecard" style="margin-bottom:16px">
+          <div class="bar"><span></span><span></span><span></span><b>nginx 反代（可选）</b></div>
+<pre>server {
+  listen 443 ssl http2;
+  server_name qwen.example.com;
+
+  <span class="c"># 流式必须关掉缓冲</span>
+  <span class="k">proxy_buffering</span> off;
+  <span class="k">proxy_read_timeout</span> 3600s;
+
+  location / {
+    proxy_pass http://127.0.0.1:12345;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header Connection <span class="s">""</span>;
+    chunked_transfer_encoding on;
+  }
+}</pre>
+        </div>
+        <div class="note">
+          <span>🧩</span>
+          <div><b>兼容性</b>：Cherry Studio、ChatBox、LobeChat、Open WebUI、Dify、各类 IDE 插件，只要能填自定义 OpenAI 端点就都能接。</div>
+        </div>
+        <div class="note">
+          <span>🔑</span>
+          <div><b>权限</b>：面板密码保护，API Key 独立签发、可随时停用；Key 只在创建时完整显示一次，之后可单独复制。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="panel">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>控制面板</h2>
+      <p>账号、余额、Key、模型、用量、日志、媒体产物与两步验证——都在一个页面里，数据来自网关自身，不需要另外的数据库。</p>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="on" data-i="0">总览</button><button data-i="1">用量</button><button data-i="2">账号</button><button data-i="3">接入</button><button data-i="4">媒体</button><button data-i="5">设置</button><button data-i="6">告警 / 降级</button>
+    </div>
+    <div class="shot" id="shot">
+      <img id="shotImg" src="assets/panel-overview.png" alt="控制面板总览">
+      <div class="cap"><span id="shotCap">总览 · 账号池、余额、调用统计一屏看完</span><span>QwenWorkToApi /admin</span></div>
+    </div>
+    <div class="grid3" style="margin-top:22px">
+      <div class="feat"><h3>账号管理</h3><p>单个刷新余额、领取积分、换指纹、删除；也能一键批量处理整池，行内直接看套餐与钱包余额。</p></div>
+      <div class="feat"><h3>用量统计</h3><p>今天 / 近 7 / 14 / 30 天，Token 与请求数切换、按日柱状图（今天按小时），另按模型、Key、账号、类型拆开看。</p></div>
+      <div class="feat"><h3>模型测试</h3><p>聊天与媒体模型在一个页面试跑，能看到正文、耗时、首字延迟和产物；也能一键逐模型打真实请求，哪些能用、哪些是套餐限制一目了然。</p></div>
+    </div>
+    <div class="grid3" style="margin-top:14px">
+      <div class="feat"><h3>两步验证（TOTP）</h3><p>单管理员面板登录支持密码 + 6 位动态验证码，绑定与关闭都在面板内完成；会话只存哈希。</p></div>
+      <div class="feat"><h3>账号熔断与模型矩阵</h3><p>认证失败累计自动熔断，套餐不支持的档位按「账号 × 模型」跳过并自动解禁，面板可查看与解除。</p></div>
+      <div class="feat"><h3>可自定义外观</h3><p>系统名称、副标题、项目仓库与文档链接在「系统 → 设置」里改，侧边栏、浏览器标题、登录页、favicon 同步生效。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="notes">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>说明与边界</h2>
+      <p>把边界写清楚，比堆功能更有用。</p>
+    </div>
+    <div class="note"><span>·</span><div>本项目是<b>协议转换与自用网关</b>，不含任何账号、额度或授权，账号需要自己准备。</div></div>
+    <div class="note"><span>·</span><div>仓库<b>不携带官方签名组件</b>（<code>*.wasm</code>）：装了千问办公客户端会自动发现，纯服务器可用 <code>node scripts/fetch-wasm.mjs</code> 或从安装包里取。</div></div>
+    <div class="note"><span>·</span><div>上游接口和模型随时可能变化，模型名以上游实际返回为准，面板里的「模型测试 → 全部模型自检」可以随时验证。</div></div>
+    <div class="note"><span>·</span><div>额度按上游规则计费，长上下文请求的单次消耗可能是短请求的几十倍，接入前建议先小流量试。</div></div>
+    <div class="note warn"><span>⚠️</span><div><b>仅供学习与个人使用。</b>请遵守上游服务条款，不要用于商业转售或对外分发账号能力。</div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="inner">
+    <div>© 2026 QwenWorkToApi · 自托管千问办公反代</div>
+    <div style="display:flex;gap:18px">
+      <a href="https://github.com/finaldemo/qwenworktoapi" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/finaldemo/qwenworktoapi/issues" target="_blank" rel="noopener">Issues</a>
+      <a href="#top">回到顶部</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const SHOTS = [
+  ['assets/panel-overview.png', '总览 · 账号池、余额、近 7 天用量与最近请求一屏看完'],
+  ['assets/panel-usage.png', '用量 · 范围切换、Token 与请求数、按日柱状图与五张明细表'],
+  ['assets/panel-accounts.png', '账号 · 余额、状态、套餐、刷新/领取/身份/换指纹/删除'],
+  ['assets/panel-gateway.png', '接入 · Base URL、API Key、15 档位 + 11 别名与可复制片段'],
+  ['assets/panel-media.png', '媒体 · 生图/视频/音乐的产物画廊，缩略图、筛选、下载与删除'],
+  ['assets/panel-settings.png', '系统 · 名称与外观、默认行为、面板密码、网关信息'],
+  ['assets/panel-settings-alerts.png', '告警与降级 · Webhook 四类事件、阈值/冷却、模型 fallback 链'],
+];
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  const i = +b.dataset.i;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.getElementById('shotImg').src = SHOTS[i][0];
+  document.getElementById('shotCap').textContent = SHOTS[i][1];
+});
+</script>
+</body>
+</html>

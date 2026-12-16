@@ -1,0 +1,65 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: node ${{ matrix.node }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: 语法检查（全部 .mjs）
+        run: npm run check
+
+      - name: 单元测试
+        run: npm test
+
+      # 覆盖率只在 Node 22 上跑：Node 20 的 --test-coverage-* 行为与 glob 展开不同，避免误报
+      - name: 覆盖率（lib/ 行 80 / 分支 65 / 函数 80）
+        if: matrix.node == '22' && matrix.os == 'ubuntu-latest'
+        run: npm run test:coverage
+
+      - name: 面板产物与源码是否一致
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          node scripts/build-panel.mjs
+          if ! git diff --quiet -- panel.html; then
+            echo "::error::panel.html 与 panel_template.html / panel_theme.css 不一致，请运行 node scripts/build-panel.mjs 后提交"
+            git --no-pager diff --stat -- panel.html
+            exit 1
+          fi
+
+  docker:
+    name: docker build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # 只验证镜像能构建和启动；wasm 受许可限制不进仓库，健康检查只要求进程活着
+      - name: Build image
+        run: docker build -t qwenworktoapi:ci .
+      - name: Smoke test
+        run: |
+          docker run -d --name gw -p 12345:12345 -e PANEL_PASSWORD=ci-password qwenworktoapi:ci
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do
+            if curl -fsS http://127.0.0.1:12345/health > /dev/null; then echo "healthy"; exit 0; fi
+            sleep 1
+          done
+          docker logs gw
+          exit 1

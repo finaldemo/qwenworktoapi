@@ -1,0 +1,46 @@
+{
+  "name": "qwenworktoapi",
+  "version": "1.0.0",
+  "description": "个人自用的千问办公（QwenWork）→ OpenAI 兼容 API 网关：聊天三协议、生图/视频/音乐、账号池与本地控制台",
+  "type": "module",
+  "main": "server.mjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node scripts/check-syntax.mjs",
+    "test": "node tests/run.mjs",
+    "test:node": "node --test \"tests/*.test.mjs\"",
+    "test:coverage": "node scripts/coverage-gate.mjs",
+    "build:panel": "node scripts/build-panel.mjs",
+    "smoke:live": "node scripts/live-smoke.mjs",
+    "backup": "node scripts/backup.mjs",
+    "rotate:secret": "node scripts/rotate-secret.mjs",
+    "test:http": "node --test tests/http.test.mjs"
+  },
+  "keywords": [
+    "qwen",
+    "qwenwork",
+    "千问办公",
+    "openai",
+    "openai-compatible",
+    "api-gateway",
+    "reverse-proxy",
+    "llm",
+    "claude-code",
+    "codex",
+    "selfhosted"
+  ],
+  "license": "MIT",
+  "author": "finaldemo",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/finaldemo/qwenworktoapi.git"
+  },
+  "bugs": {
+    "url": "https://github.com/finaldemo/qwenworktoapi/issues"
+  },
+  "homepage": "https://github.com/finaldemo/qwenworktoapi#readme",
+  "dependencies": {}
+}

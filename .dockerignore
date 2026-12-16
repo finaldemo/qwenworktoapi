@@ -1,0 +1,19 @@
+# 构建上下文瘦身：镜像只需要运行期文件
+.git
+.github
+data
+docs
+tests
+scripts
+.cache
+node_modules
+*.wasm
+*.log
+launcher.log
+*.md
+!README.md
+Dockerfile
+compose.yaml
+.dockerignore
+.env
+.env.*

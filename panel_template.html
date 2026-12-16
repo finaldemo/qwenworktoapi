@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-ui="next">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QwenWorkToApi 控制台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ctext x='16' y='22' font-size='17' font-family='system-ui' fill='%23fff' text-anchor='middle'%3E千%3C/text%3E%3C/svg%3E">
+<style>
+/*__WB_CSS__*/
+</style>
+<style>
+#qwMain{padding:22px 26px 60px;max-width:1440px}
+.qw-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+@media (max-width:1100px){.qw-cards{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:860px){.qw-cards{grid-template-columns:repeat(2,1fr)}}
+.qw-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow-sm)}
+.qw-card .k{font-size:12px;color:var(--dim);margin-bottom:6px}
+.qw-card .v{font-size:24px;font-weight:650;color:var(--fg);font-variant-numeric:tabular-nums}
+.qw-card .s{font-size:11px;color:var(--dim-light);margin-top:4px}
+.qw-sec{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:18px;box-shadow:var(--shadow-sm)}
+.qw-sec h3{margin:0 0 4px;font-size:14px;color:var(--fg)}
+.qw-sec .sub{font-size:12px;color:var(--dim);margin-bottom:12px}
+.qw-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.qw-table th{text-align:left;padding:8px 10px;color:var(--dim);font-weight:500;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12px}
+.qw-table td{padding:8px 10px;border-bottom:1px solid var(--line);color:var(--fg);vertical-align:middle}
+.qw-table th.num,.qw-table td.num{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qw-table tr:last-child td{border-bottom:none}
+.qw-table tr:hover td{background:var(--accent-soft)}
+.qw-tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;background:var(--panel2);color:var(--dim)}
+.qw-tag.ok{background:var(--accent2-soft);color:var(--accent2)}
+.qw-tag.bad{background:var(--bad-soft);color:var(--bad)}
+.qw-tag.new{background:var(--accent-soft);color:var(--accent)}
+.qw-btn{padding:6px 12px;font-size:12px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);cursor:pointer}
+.qw-btn:hover{border-color:var(--line-hover)}
+.qw-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.qw-btn.danger{color:var(--bad)}
+.qw-btn.sm{padding:3px 8px;font-size:11px}
+.qw-input,.qw-select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 11px;color:var(--fg);font:inherit;font-size:12.5px;outline:none}
+.qw-input:focus{border-color:var(--accent)}
+.qw-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.qw-mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px}
+.qw-muted{color:var(--dim)}
+.qw-empty{padding:26px;text-align:center;color:var(--dim-light);font-size:12.5px}
+.qw-code{background:var(--terminal-bg);color:var(--terminal-fg);border-radius:8px;padding:12px 14px;font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap;word-break:break-all;line-height:1.6}
+.qw-bar{height:7px;background:var(--panel3);border-radius:4px;overflow:hidden;min-width:70px}
+.qw-bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.qw-flex{display:flex;gap:8px;align-items:center}
+.qw-log{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.75}
+.qw-log .t{color:var(--dim-light)}
+.qw-toast{position:fixed;right:22px;bottom:22px;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:9px;font-size:12.5px;z-index:99;max-width:420px;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.qw-modal-mask{position:fixed;inset:0;background:var(--overlay-mask);display:flex;align-items:center;justify-content:center;z-index:80}
+.qw-modal{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:520px;max-width:94vw;max-height:86vh;overflow:auto;padding:20px 22px}
+.qw-modal h3{margin:0 0 12px;font-size:15px}
+.qw-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.qw-tabs button{padding:5px 12px;border-radius:16px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:12px;cursor:pointer}
+.qw-tabs button.on{background:var(--accent-selected-bg);border-color:var(--accent);color:var(--accent)}
+.qw-pre{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;white-space:pre-wrap;word-break:break-word;font-size:12.5px;line-height:1.7;max-height:360px;overflow:auto;font-family:inherit;margin:0}
+.qw-kv{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--dim)}
+.qw-kv b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+.qw-caret::after{content:'▍';color:var(--accent);animation:qwblink 1s steps(2) infinite}
+@keyframes qwblink{50%{opacity:0}}
+.qw-field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim)}
+.qw-grid2{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.qw-grid2 > *{min-width:0}
+#qwMain .qw-sec{min-width:0}
+.qw-table td,.qw-table th{min-width:0}
+@media (max-width:820px){.qw-grid2{grid-template-columns:1fr}}
+/* 瀵艰埅鍒嗙粍锛堝伐浣滃彴 3 缁勶級 */
+.next-nav-group{display:flex;flex-direction:column;gap:2px}
+.next-nav-group + .next-nav-group{margin-top:12px}
+/* 鐢ㄩ噺椤靛浘琛?*/
+.ug-axis-row{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--dim-light);margin-bottom:6px}
+.ug-axis-max{font-variant-numeric:tabular-nums;color:var(--dim)}
+.ug-axis-min{margin-right:auto}
+.ug-legend{display:inline-flex;align-items:center;font-size:11.5px;color:var(--dim)}
+.ug-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.ug-plot{display:flex;align-items:flex-end;gap:2px;height:170px;padding:0 2px;border-bottom:1px solid var(--line)}
+.ug-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;min-width:2px}
+.ug-col:hover{background:var(--accent-soft)}
+.ug-stack{display:flex;flex-direction:column;justify-content:flex-end;height:100%;border-radius:3px 3px 0 0;overflow:hidden}
+.ug-seg{width:100%;min-height:1px}
+.ug-seg.in{background:var(--accent)}
+.ug-seg.out{background:var(--accent2)}
+.ug-seg.err{background:var(--bad)}
+.ug-seg.zero{height:2px;background:var(--panel3)}
+.ug-x{display:flex;gap:2px;font-size:10px;color:var(--dim-light);margin-top:6px;font-variant-numeric:tabular-nums}
+.ug-x span{flex:1;text-align:center;white-space:nowrap;overflow:hidden;min-width:0}
+/* 绯荤粺澶栬棰勮 */
+.qw-brand-preview{display:flex;align-items:center;gap:9px;padding:6px 11px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
+.qw-brand-preview-mark{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:0 0 28px}
+.qw-brand-preview b{display:block;font-size:12.5px;line-height:1.3}
+.qw-brand-preview i{display:block;font-style:normal;font-size:10px;color:var(--dim-light)}
+.qw-snip{margin-top:10px}
+</style>
+</head>
+<body>
+<div id="loginMask" class="qw-modal-mask" style="display:none">
+  <div class="qw-modal" style="width:340px;text-align:center">
+    <div class="next-brand" style="justify-content:center;margin-bottom:14px">
+      <div class="next-brand-mark">千</div>
+      <div class="next-brand-text"><b>QwenWorkToApi</b><span>gateway console</span></div>
+    </div>
+    <div style="font-size:12.5px;color:var(--dim);margin-bottom:12px">登录控制台</div>
+    <input id="uname" class="qw-input" placeholder="用户名（默认 admin）" value="admin" autocomplete="username" style="width:100%;box-sizing:border-box;margin-bottom:8px">
+    <input id="pwd" class="qw-input" type="password" placeholder="面板密码" style="width:100%;box-sizing:border-box;margin-bottom:8px"
+           onkeydown="if(event.key==='Enter')doLogin()" autocomplete="current-password">
+    <input id="totp" class="qw-input" inputmode="numeric" maxlength="6" placeholder="两步验证码（未开启可留空）" style="width:100%;box-sizing:border-box"
+           onkeydown="if(event.key==='Enter')doLogin()" autocomplete="one-time-code">
+    <label style="display:flex;gap:7px;align-items:center;font-size:12px;color:var(--dim);margin:10px 0">
+      <input id="remember" type="checkbox" checked> 保持登录
+    </label>
+    <div id="loginMsg" style="font-size:12px;color:var(--bad);min-height:18px;margin-bottom:8px"></div>
+    <button class="qw-btn primary" style="width:100%;padding:9px" onclick="doLogin()">进入面板</button>
+  </div>
+</div>
+
+<div class="qw-modal-mask" id="forcePwdMask" style="display:none;z-index:150">
+  <div class="qw-modal">
+    <h3>请先修改初始密码</h3>
+    <div class="qw-muted" style="font-size:12px;margin-bottom:12px">当前仍在使用默认密码，修改后才能使用控制台</div>
+    <input id="fpCur" class="qw-input" type="password" placeholder="当前密码" style="width:100%;box-sizing:border-box;margin-bottom:8px">
+    <input id="fpNew" class="qw-input" type="password" placeholder="新密码（至少 6 位）" style="width:100%;box-sizing:border-box;margin-bottom:8px">
+    <input id="fpNew2" class="qw-input" type="password" placeholder="再输一次" style="width:100%;box-sizing:border-box;margin-bottom:10px">
+    <div id="fpMsg" style="font-size:12px;min-height:16px;color:var(--bad)"></div>
+    <div class="qw-flex" style="justify-content:flex-end"><button class="qw-btn sm primary" onclick="forceChangePwd()">修改并继续</button></div>
+  </div>
+</div>
+
+<div id="nextShell" style="display:none">
+  <aside id="nextSidebar">
+    <div class="next-brand">
+      <div class="next-brand-mark">千</div>
+      <div class="next-brand-text"><b>QwenWorkToApi</b><span>gateway console</span></div>
+    </div>
+    <nav class="next-nav" id="nav"></nav>
+    <div class="next-sidebar-foot">
+      <a class="next-side-link" id="nextRepoLink" href="https://github.com/finaldemo/qwenworktoapi" target="_blank" rel="noopener">项目仓库</a>
+      <a class="next-side-link" id="nextDocsLink" href="" target="_blank" rel="noopener" style="display:none">使用文档</a>
+      <div class="next-side-status"><span class="next-status-dot"></span><span>网关运行中</span></div>
+    </div>
+  </aside>
+  <div class="next-sidebar-backdrop" id="nextSidebarBackdrop" onclick="toggleSidebar(false)"></div>
+  <div id="nextMain">
+    <div id="nextTopbar">
+      <div class="next-topbar-left">
+        <button class="next-menu-btn" type="button" onclick="toggleSidebar()" aria-label="菜单">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="next-page-heading">
+          <div id="nextPageTitle">总览</div>
+          <div id="nextPageDesc">出口、账号健康和最近请求一屏看完。</div>
+        </div>
+      </div>
+      <div class="next-topbar-actions">
+        <span class="next-pill"><span class="next-status-dot"></span><span id="nextBrandPill">QwenWorkToApi</span></span>
+        <span id="nextRolePill" class="next-pill" style="display:none"></span>
+        <button class="qw-btn sm" onclick="loadAll()">刷新</button>
+        <button class="qw-btn sm" onclick="logout()">退出</button>
+      </div>
+    </div>
+    <div id="nextContent">
+      <main id="qwMain"><div class="qw-empty">加载中…</div></main>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let TOKEN = localStorage.getItem('qw_token') || '';
+let TAB = 'overview';
+let STATE = null;
+// 库里只存 Key 哈希：明文仅在创建/轮换响应里出现一次，页面刷新后记不住，自检时需重新粘贴
+let SESSION_KEY = '';
+// 当前登录身份（由 /admin/api/session 返回；只用于 UI 显隐，权限永远以服务端为准）
+let ME = { username: '', totp: false };
+
+// 工作台分三组：概览 / 接入与测试 / 管理。积分并入账号、日志并入系统，菜单从 8 项收敛到 6 项。
+const PAGES = [
+  { id: 'overview', name: '总览', desc: '出口、账号健康、用量趋势和最近请求一屏看完。', group: '概览' },
+  { id: 'usage', name: '用量', desc: '按日、按模型、按 Key、按账号的请求与 Token 统计。', group: '概览' },
+  { id: 'gateway', name: '接入', desc: '接入地址、API Key、模型目录和可直接复制的代码片段。', group: '接入与测试' },
+  { id: 'test', name: '模型测试', desc: '聊天与媒体模型一键试跑：正文、耗时、首字延迟、产物预览。', group: '接入与测试' },
+  { id: 'accounts', name: '账号', desc: '账号池、积分余额、授权登录与积分/调用流水。', group: '管理' },
+  { id: 'media', name: '媒体', desc: '生图、视频、音乐的产物画廊，可直接预览、下载或删除。', group: '管理' },
+  { id: 'users', name: '安全', desc: '两步验证（TOTP）绑定。', group: '管理' },
+  { id: 'system', name: '系统', desc: '系统名称与外观、默认行为、面板密码、维护和运行日志。', group: '管理' },
+];
+const NAV_GROUPS = ['概览', '接入与测试', '管理'];
+// 旧链接/旧按钮仍用这些 tab 名：映射到整合后的页面
+const TAB_ALIAS = {
+  logs: ['system', 'logs'],
+  settings: ['system', 'settings'],
+  credits: ['accounts', 'credits'],
+};
+let BRAND = { systemName: 'QwenWorkToApi', systemSubtitle: 'gateway console', repoUrl: 'https://github.com/finaldemo/qwenworktoapi', docsUrl: '', defaultModel: '', usageDays: 7, refreshSec: 30 };
+let SUB = '';
+let SETTINGS = null;
+const ICONS = {
+  overview: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  gateway: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/>',
+  test: '<path d="M9 3h6M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.5 14h9"/>',
+  accounts: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.4-3.2 2.4-5 5.5-5s5.1 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.5c2.7.2 4.3 1.8 4.8 4.5"/>',
+  usage: '<path d="M4 19V5M4 19h16"/><path d="M7 15l3.5-4 3 2.5L20 7"/>',
+  system: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  media: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 15l-5-5L5 20"/>',
+  users: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.4-3.2 2.4-5 5.5-5s5.1 1.8 5.5 5"/><path d="M16 8h5M18.5 5.5v5"/>',
+};
+
+function esc(s){return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg, bad){const d=document.createElement('div');d.className='qw-toast';if(bad)d.style.background='var(--bad)';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),3600)}
+function fmt(n){return Number(n||0).toLocaleString('zh-CN')}
+function qfmt(n){n=Number(n||0);return n>=100?fmt(Math.round(n)):n.toFixed(2)}
+function shortName(a){
+  const m = String(a.email||'').match(/^phone_([0-9a-f-]{8})/i);
+  if (m) return '账号 ' + m[1].slice(0,8);
+  return a.email || (a.uid||'').slice(0,8) || '—';
+}
+function ago(ts){if(!ts)return '—';const s=(Date.now()-ts)/1000;if(s<60)return Math.floor(s)+' 秒前';if(s<3600)return Math.floor(s/60)+' 分钟前';if(s<86400)return Math.floor(s/3600)+' 小时前';return Math.floor(s/86400)+' 天前'}
+
+/**
+ * 企业身份提示：授权时选了企业、但套餐/积分还是个人版时，用这行把真实原因写出来
+ * （上游 identities 里企业成员状态是 frozen / 无有效套餐 / 席位审批中）。
+ */
+function enterpriseHint(a){
+  const list = Array.isArray(a.identities) ? a.identities.filter(i => i && i.orgType === 'enterprise') : [];
+  if (!list.length) return '';
+  // 已经切到企业身份：套餐与积分已经是企业账本，不再提示“未激活”
+  if (a.identity && a.identity.target === 'biz') {
+    const detail = list.map(i => `${i.orgName || i.teamName || i.orgId}（${i.status || i.orgStatus || '未知'}${i.hasActivePlan ? ' · 有套餐' : ' · 无套餐'}）`).join(' · ');
+    return `<div style="font-size:11px;margin-top:2px" title="${esc(detail)}"><span class="qw-tag ok">企业身份</span> <span class="qw-muted">${esc((a.identity.orgName || '').slice(0, 16))}</span></div>`;
+  }
+  const active = list.find(i => i.status === 'active' && i.hasActivePlan);
+  const pending = list.some(i => i.pendingSeat);
+  const detail = list.map(i => `${i.orgName || i.teamName || i.orgId}（${i.status || i.orgStatus || '未知'}${i.hasActivePlan ? ' · 有套餐' : ' · 无套餐'}${i.pendingSeat ? ' · 席位审批中' : ''}）`).join(' · ');
+  if (active) {
+    return `<div style="font-size:11px;margin-top:2px"><span class="qw-tag ok">企业</span> <span class="qw-muted" title="${esc(detail)}">${esc((active.orgName || active.teamName || '').slice(0, 18))}</span></div>`;
+  }
+  const label = list.length === 1 ? '企业身份未激活' : `企业 ${list.length} 个均未激活`;
+  return `<div style="font-size:11px;margin-top:2px" title="${esc(detail)}"><span class="qw-tag bad">企业</span> <span class="qw-muted">${esc(label)}${pending ? ' · 席位审批中，通过后重新授权即可' : ''}</span></div>`;
+}
+
+async function api(action, body, method){
+  const opt = {method: method || (body ? 'POST' : 'GET'), headers:{}};
+  if (TOKEN) opt.headers['Authorization'] = 'Bearer ' + TOKEN;
+  if (body) { opt.headers['Content-Type']='application/json'; opt.body = JSON.stringify(body); }
+  const r = await fetch('/admin/api/' + action, opt);
+  const j = await r.json().catch(()=>({}));
+  if (r.status === 401) { showLogin(); throw new Error('未登录'); }
+  if (r.status === 403 && j.code === 'must_change_password') { showForcePwd(); throw new Error('请先修改初始密码'); }
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+
+function toggleSidebar(force){
+  const on = typeof force === 'boolean' ? force : !document.body.classList.contains('next-sidebar-open');
+  document.body.classList.toggle('next-sidebar-open', on);
+}
+function showLogin(){ $('#loginMask').style.display='flex'; $('#nextShell').style.display='none'; }
+function showShell(){ $('#loginMask').style.display='none'; $('#nextShell').style.display=''; }
+function showForcePwd(){ $('#forcePwdMask').style.display='flex'; setTimeout(()=>$('#fpCur')?.focus(), 40); }
+async function forceChangePwd(){
+  const cur = $('#fpCur').value, next = $('#fpNew').value, again = $('#fpNew2').value;
+  if (next.length < 6) return $('#fpMsg').textContent = '新密码至少 6 位';
+  if (next !== again) return $('#fpMsg').textContent = '两次输入不一致';
+  try {
+    const r = await api('password', { current: cur, next });
+    TOKEN = r.token; localStorage.setItem('qw_token', TOKEN);
+    $('#forcePwdMask').style.display = 'none';
+    toast('密码已修改');
+    showShell(); renderNav(); await go(TAB || 'overview');
+  } catch (e) { $('#fpMsg').textContent = e.message; }
+}
+
+async function doLogin(){
+  const username = $('#uname').value.trim() || 'admin';
+  const pwd = $('#pwd').value;
+  const totp = $('#totp').value.trim();
+  try {
+    const r = await api('login', {username, password: pwd, totp});
+    TOKEN = r.token;
+    if ($('#remember').checked) localStorage.setItem('qw_token', TOKEN); else sessionStorage.setItem('qw_token', TOKEN);
+    ME = { username: r.username || username, totp: Boolean(r.totpEnabled) };
+    renderRole();
+    showShell(); renderNav();
+    if (r.mustChangePassword) { showForcePwd(); return; }
+    await go('overview');
+  } catch(e){
+    $('#loginMsg').textContent = e.message;
+    if (/验证码/.test(e.message)) { $('#totp').focus(); $('#totp').select(); }
+  }
+}
+async function logout(){ try{ await api('logout', {}); }catch{} TOKEN=''; ME={username:''}; localStorage.removeItem('qw_token'); location.reload(); }
+
+/** 顶栏登录用户徽标 */
+function renderRole(){
+  const pill = $('#nextRolePill');
+  if (!pill) return;
+  if (!ME.username) { pill.style.display = 'none'; return; }
+  pill.style.display = '';
+  pill.textContent = ME.username;
+  pill.style.opacity = '1';
+}
+
+function renderNav(){
+  $('#nav').innerHTML = NAV_GROUPS.map(group => `
+    <div class="next-nav-group">
+      <div class="next-nav-label">${group}</div>
+      ${PAGES.filter(page => page.group === group).map(page => `
+        <button type="button" class="next-nav-item ${page.id===TAB?'active':''}" data-tab="${page.id}" onclick="go('${page.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${ICONS[page.id] || ''}</svg><span>${page.name}</span>
+        </button>`).join('')}
+    </div>`).join('');
+}
+
+async function go(tab, sub){
+  const alias = TAB_ALIAS[tab];
+  if (alias) { sub = alias[1]; tab = alias[0]; }
+  TAB = tab;
+  SUB = sub || '';
+  const meta = PAGES.find(page => page.id === tab) || PAGES[0];
+  $('#nextPageTitle').textContent = meta.name;
+  $('#nextPageDesc').textContent = meta.desc;
+  renderNav();
+  $('#qwMain').innerHTML = '<div class="qw-empty">加载中…</div>';
+  const render = {
+    overview: renderOverview,
+    usage: () => renderUsage(),
+    gateway: renderGateway,
+    test: renderTest,
+    accounts: () => (sub === 'credits' ? renderCredits() : renderAccounts()),
+    media: renderMedia,
+    users: renderUsers,
+    system: () => (sub === 'logs' ? renderLogs() : renderSettings()),
+  }[tab] || renderOverview;
+  try { await render(); }
+  catch(e){ $('#qwMain').innerHTML = `<div class="qw-empty">加载失败：${esc(e.message)}</div>`; }
+}
+async function loadAll(){ await go(TAB, SUB); }
+
+/* ---------------- 品牌 / 外观 ---------------- */
+function applyBranding(next){
+  if (next) BRAND = { ...BRAND, ...next };
+  const name = BRAND.systemName || 'QwenWorkToApi';
+  const sub = BRAND.systemSubtitle || '';
+  document.title = name + ' 控制台';
+  document.querySelectorAll('.next-brand-text b').forEach(el => el.textContent = name);
+  document.querySelectorAll('.next-brand-text span').forEach(el => el.textContent = sub);
+  document.querySelectorAll('.next-brand-mark').forEach(el => el.textContent = Array.from(name)[0] || 'Q');
+  const pill = $('#nextBrandPill'); if (pill) pill.textContent = name;
+  const repo = $('#nextRepoLink');
+  if (repo) { repo.style.display = BRAND.repoUrl ? '' : 'none'; if (BRAND.repoUrl) repo.href = BRAND.repoUrl; }
+  const docs = $('#nextDocsLink');
+  if (docs) { docs.style.display = BRAND.docsUrl ? '' : 'none'; if (BRAND.docsUrl) docs.href = BRAND.docsUrl; }
+  const icon = document.querySelector('link[rel="icon"]');
+  if (icon) {
+    const letter = Array.from(name)[0] || 'Q';
+    icon.href = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ctext x='16' y='22' font-size='17' font-family='system-ui' fill='%23fff' text-anchor='middle'%3E" + encodeURIComponent(letter) + '%3C/text%3E%3C/svg%3E';
+  }
+  scheduleOverviewRefresh();
+}
+async function loadBranding(){
+  try { const r = await api('branding'); applyBranding(r.branding); } catch {}
+}
+let OVERVIEW_TIMER = null;
+function scheduleOverviewRefresh(){
+  if (OVERVIEW_TIMER) { clearInterval(OVERVIEW_TIMER); OVERVIEW_TIMER = null; }
+  const sec = Number(BRAND.refreshSec);
+  if (!Number.isFinite(sec) || sec <= 0) return;
+  OVERVIEW_TIMER = setInterval(() => { if (TAB === 'overview') go('overview'); }, sec * 1000);
+}
+
+/* ---------------- 总览 ---------------- */
+async function renderOverview(){
+  const [st, stats, logBox, usage] = await Promise.all([api('state'), api('stats'), api('logs?n=80'), api('usage?days=7')]);
+  STATE = st;
+  const a = st.stats;
+  const usable = st.stats.usable;
+  const recent = (logBox.logs || []).filter(l => ['chat', 'chat_error', 'media', 'media_error', 'test'].includes(l.type)).slice(0, 12);
+  const maxDay = Math.max(1, ...usage.byDay.map(d => d.n));
+  const trendBars = usage.byDay.map(d => {
+    const ok = Math.max(0, d.n - d.err);
+    const height = Math.round(d.n / maxDay * 100);
+    return `<div class="ug-col" title="${esc(d.day)} · ${fmt(d.n)} 次请求 · 失败 ${fmt(d.err)} · ${fmt(d.tokens)} Token">
+      <div class="ug-stack" style="height:${d.n ? Math.max(2, height) : 100}%">
+        ${d.n ? `${d.err ? `<div class="ug-seg err" style="flex:${d.err}"></div>` : ''}${ok ? `<div class="ug-seg in" style="flex:${ok}"></div>` : ''}` : '<div class="ug-seg zero"></div>'}
+      </div></div>`;
+  }).join('');
+  $('#qwMain').innerHTML = `
+    <div class="qw-cards">
+      ${card('账号池', fmt(a.accounts) + ' 个', usable + ' 个可用')}
+      ${card('剩余积分', qfmt(a.remaining), '全部账号合计')}
+      ${card('API Key', fmt(st.keys.length) + ' 个', st.keys.filter(k=>!k.disabled).length + ' 个生效')}
+      ${card('模型', fmt(st.models.filter(m=>m.canonical!==false).length) + ' 个', '官方模型 · 另 ' + st.models.filter(m=>m.canonical===false).length + ' 个别名')}
+      ${card('今日请求', fmt(stats.today), '失败 ' + fmt(stats.todayErr))}
+      ${card('累计请求', fmt(stats.total), '共 ' + fmt(stats.byModel.length) + ' 个模型')}
+      ${card('成功率', (stats.successRate*100).toFixed(1) + '%', '累计失败 ' + fmt(stats.errors))}
+      ${card('平均耗时', fmt(stats.avgMs) + ' ms', 'P95 ' + fmt(stats.p95Ms) + ' ms')}
+    </div>
+    <div class="qw-sec">
+      <div class="qw-toolbar" style="margin-bottom:8px"><h3 style="margin:0">近 7 天请求</h3>
+        <span class="qw-muted" style="font-size:12px">${fmt(usage.total)} 次请求 · ${fmtShort(usage.tokens.total)} Token · 成功率 ${pctText(usage.successRate)}</span>
+        <span style="flex:1"></span><button class="qw-btn sm" onclick="go('usage')">用量详情</button></div>
+      <div class="ug-plot" style="height:86px">${trendBars}</div>
+      <div class="qw-muted" style="font-size:11.5px;margin-top:8px">每根柱子一天，红色为失败；今天的数据实时累计。</div>
+    </div>
+    <div class="qw-sec">
+      <h3>账号健康</h3><div class="sub">积分余额与状态</div>
+      <div class="table-wrap"><table class="qw-table"><thead><tr>
+        <th>账号</th><th class="num">剩余积分</th><th>状态</th><th>最近刷新</th></tr></thead><tbody>
+        ${st.accounts.length ? st.accounts.map(x=>`<tr>
+          <td>${esc(shortName(x))}</td>
+          <td class="num">${qfmt(x.quota?.remaining ?? 0)}</td>
+          <td>${x.status==='ok'?'<span class="qw-tag ok">正常</span>':'<span class="qw-tag bad">'+esc(x.status)+'</span>'}</td>
+          <td class="qw-muted">${ago(x.lastRefresh)}</td></tr>`).join('') : empty(4,'还没有账号')}
+      </tbody></table></div>
+    </div>
+    <div class="qw-sec">
+      <div class="qw-toolbar"><h3 style="margin:0">最近请求</h3>
+        <button class="qw-btn sm" onclick="go('logs')">看全部日志</button>
+        <span class="qw-muted" style="font-size:12px">最近 12 条聊天 / 媒体 / 测试记录</span></div>
+      <div class="table-wrap"><table class="qw-table"><thead><tr>
+        <th>时间</th><th>类型</th><th>模型</th><th>Key / 账号</th><th class="num">耗时</th><th>结果</th></tr></thead><tbody>
+        ${recent.length ? recent.map(l => `<tr>
+          <td class="qw-muted">${l.ts ? new Date(l.ts).toLocaleTimeString('zh-CN', { hour12: false }) : '—'}</td>
+          <td>${esc(l.type || '')}</td>
+          <td class="qw-mono">${esc(l.model || l.mediaType || '—')}</td>
+          <td class="qw-muted">${esc(l.key || l.account || '—')}</td>
+          <td class="num qw-muted">${l.ms ? fmt(l.ms) + ' ms' : '—'}</td>
+          <td>${String(l.type || '').endsWith('_error') || l.ok === false ? '<span class="qw-tag bad">' + esc(l.error || '失败') + '</span>' : '<span class="qw-tag ok">成功</span>'}</td></tr>`).join('') : empty(6, '还没有请求记录')}
+      </tbody></table></div>
+    </div>
+    <div class="qw-sec">
+      <h3>按模型调用</h3><div class="sub">累计请求数与平均耗时</div>
+      <div class="table-wrap"><table class="qw-table"><thead><tr><th>模型</th><th>请求数</th><th>失败</th><th>平均耗时</th></tr></thead><tbody>
+      ${stats.byModel.length ? stats.byModel.slice(0,12).map(m=>`<tr><td class="qw-mono">${esc(m.model)}</td><td class="num">${fmt(m.n)}</td><td class="num">${m.err?'<span class="qw-tag bad">'+m.err+'</span>':'0'}</td><td class="num qw-muted">${fmt(m.avgMs)} ms</td></tr>`).join('') : empty(4,'暂无调用')}
+      </tbody></table></div>
+    </div>`;
+}
+function card(k, v, s){ return `<div class="qw-card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s||''}</div></div>` }
+function empty(n, t){ return `<tr><td colspan="${n}" class="qw-empty">${t}</td></tr>` }
+
+/* ---------------- 网关 ---------------- */
+const GW_SNIPPET_TABS = [['curl', 'curl'], ['python', 'Python'], ['node', 'Node.js'], ['clients', '客户端填写'], ['responses', 'Responses/Codex'], ['media', '生图 / 视频']];
+let GW_SNIPPET = 'curl';
+
+/** 各客户端的接入片段（base 已带 /v1） */
+function gwSnippetText(kind, base, key){
+  if (kind === 'python') return `# pip install openai
+from openai import OpenAI
+
+client = OpenAI(base_url="${base}", api_key="${key}")
+
+resp = client.chat.completions.create(
+    model="flash",
+    messages=[{"role": "user", "content": "你好"}],
+)
+print(resp.choices[0].message.content)
+
+# 流式
+for chunk in client.chat.completions.create(
+    model="flash", stream=True,
+    messages=[{"role": "user", "content": "写一首四行诗"}],
+):
+    print(chunk.choices[0].delta.content or "", end="")`;
+  if (kind === 'node') return `// npm i openai
+import OpenAI from 'openai'
+
+const client = new OpenAI({ baseURL: '${base}', apiKey: '${key}' })
+
+const res = await client.chat.completions.create({
+  model: 'flash',
+  messages: [{ role: 'user', content: '你好' }],
+})
+console.log(res.choices[0].message.content)`;
+  if (kind === 'clients') return `API 类型   OpenAI / OpenAI 兼容
+Base URL   ${base}
+API Key    ${key}
+模型名     flash（标准，最便宜）· pro（高级）· qwen3.8-flash · qwen4-max · deepseek-v4-pro …
+
+Cherry Studio   设置 → 模型服务 → 添加 → 类型「OpenAI」→ 填上面三项
+Chatbox / NextChat / Open WebUI / LobeChat    同上
+Cursor / Continue / Cline    Override OpenAI Base URL 填 ${base}
+Codex CLI   见「Responses/Codex」页签
+
+注意：Base URL 填到 /v1 为止，不要带 /chat/completions；模型名区分大小写不敏感。`;
+  if (kind === 'responses') return `# Codex CLI：写到 ~/.codex/config.toml
+[model_providers.qwenwork]
+name = "qwenwork"
+base_url = "${base}"
+env_key = "QWENWORK_API_KEY"
+
+# 然后 export QWENWORK_API_KEY=${key}
+
+# 直接用 curl 调 Responses
+curl ${base}/responses \\
+  -H "Authorization: Bearer ${key}" \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"flash","input":"你好"}'`;
+  if (kind === 'media') return `# 生图：POST /v1/images/generations
+curl ${base}/images/generations \\
+  -H "Authorization: Bearer ${key}" -H "Content-Type: application/json" \\
+  -d '{"model":"qwenwork/banana-image-2","prompt":"一只橘猫坐在窗台","size":"1024x1024"}'
+
+# 图片编辑：images 传 URL 或 data URL
+curl ${base}/images/edits \\
+  -H "Authorization: Bearer ${key}" -H "Content-Type: application/json" \\
+  -d '{"model":"qwenwork/banana-image-2","prompt":"把背景换成海边","images":["https://…/cat.png"]}'
+
+# 视频：先提交拿 id，再 GET /v1/videos/<id> 轮询
+curl ${base}/videos \\
+  -H "Authorization: Bearer ${key}" -H "Content-Type: application/json" \\
+  -d '{"model":"qwenwork/seedance-2.0","prompt":"海浪拍岸","seconds":5}'
+curl ${base}/videos/<id> -H "Authorization: Bearer ${key}"
+
+# 音乐
+curl ${base}/audio/music \\
+  -H "Authorization: Bearer ${key}" -H "Content-Type: application/json" \\
+  -d '{"model":"minimax/minimax-music-2.5","prompt":"轻快的钢琴曲"}'`;
+  return `# 非流式
+curl ${base}/chat/completions \\
+  -H "Authorization: Bearer ${key}" \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"flash","messages":[{"role":"user","content":"你好"}]}'
+
+# 流式（-N 关掉 curl 缓冲）
+curl -N ${base}/chat/completions \\
+  -H "Authorization: Bearer ${key}" \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"flash","stream":true,"messages":[{"role":"user","content":"写一首四行诗"}]}'
+
+# 看有哪些模型（含 type 字段：chat / image / video / music）
+curl ${base}/models -H "Authorization: Bearer ${key}"`;
+}
+
+function gwSnippet(kind){ GW_SNIPPET = kind; renderGateway(); }
+
+function gwRenderSnippet(){
+  const box = document.getElementById('gwSnippetBox');
+  if (!box) return;
+  const base = location.origin + '/v1';
+  const key = SESSION_KEY || 'sk-qw-（请粘贴你保存的 Key）';
+  box.textContent = gwSnippetText(GW_SNIPPET, base, key);
+}
+
+function gwCopySnippet(){
+  const base = location.origin + '/v1';
+  const key = SESSION_KEY || 'sk-qw-（请粘贴你保存的 Key）';
+  navigator.clipboard.writeText(gwSnippetText(GW_SNIPPET, base, key))
+    .then(() => toast('已复制接入片段'))
+    .catch(() => toast('复制失败，请手动选中', true));
+}
+
+/** 连通性自检：用真实的 API Key 打一遍 /v1/models 和 /v1/chat/completions */
+async function gwSelfTest(){
+  const box = document.getElementById('gwTestOut');
+  if (!box) return;
+  const st = STATE || await api('state');
+  const target = st.keys.find(item => !item.disabled);
+  if (!target) { box.innerHTML = '<div class="qw-tag bad">还没有生效中的 API Key，先在下面新建一个</div>'; return }
+  box.innerHTML = '<div class="qw-muted" style="font-size:12px">检测中…</div>';
+  const lines = [];
+  const base = location.origin + '/v1';
+  let full = SESSION_KEY;
+  if (!full) {
+    const input = prompt('库中只保存 Key 哈希，无法读取明文。请粘贴要自检的 API Key：', '');
+    if (!input) return;
+    full = input.trim();
+    SESSION_KEY = full;
+  }
+  const t0 = Date.now();
+  try {
+    const response = await fetch(base + '/models', { headers: { Authorization: 'Bearer ' + full } });
+    const payload = await response.json().catch(() => ({}));
+    const list = payload.data || [];
+    const kinds = list.reduce((acc, item) => { acc[item.type || '?'] = (acc[item.type || '?'] || 0) + 1; return acc }, {});
+    lines.push(`<span class="qw-tag ${response.ok ? 'ok' : 'bad'}">/v1/models</span> HTTP ${response.status} · ${list.length} 个模型 · ${Date.now() - t0} ms · ${Object.entries(kinds).map(([k, v]) => k + ' ' + v).join(' / ')}`);
+  } catch (error) {
+    lines.push(`<span class="qw-tag bad">/v1/models</span> 失败：${esc(error.message)}`);
+  }
+  const t1 = Date.now();
+  try {
+    const response = await fetch(base + '/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + full, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'flash', messages: [{ role: 'user', content: '回复两个字：正常' }], max_tokens: 16 }),
+    });
+    const payload = await response.json().catch(() => ({}));
+    const textValue = payload.choices?.[0]?.message?.content ?? payload.error?.message ?? '';
+    lines.push(`<span class="qw-tag ${response.ok ? 'ok' : 'bad'}">/v1/chat/completions</span> HTTP ${response.status} · ${Date.now() - t1} ms · ${esc(String(textValue).slice(0, 80) || '（空）')}`);
+  } catch (error) {
+    lines.push(`<span class="qw-tag bad">/v1/chat/completions</span> 失败：${esc(error.message)}`);
+  }
+  lines.push(`<span class="qw-tag">提示</span> 上面两条都 200 就说明客户端可以直接用这个 Base URL 和 Key`);
+  box.innerHTML = `<div class="qw-flex" style="flex-direction:column;align-items:flex-start;gap:6px;font-size:12px">${lines.join('')}</div>`;
+}
+
+async function renderGateway(){
+  const st = await api('state');
+  STATE = st;
+  const base = location.origin + '/v1';
+  const official = st.models.filter(m => m.canonical !== false);
+  const aliases = st.models.filter(m => m.canonical === false);
+  const cat = st.catalog || {};
+  const catTime = cat.fetchedAt ? new Date(cat.fetchedAt).toLocaleString('zh-CN', { hour12: false }) : '—';
+  const liveKey = st.keys.find(k => !k.disabled)?.key || '（还没有生效中的 Key）';
+  $('#qwMain').innerHTML = `
+    <div class="qw-sec">
+      <h3>接入信息</h3><div class="sub">OpenAI 兼容协议：Base URL 填这里，Key 用任意一个生效中的 API Key</div>
+      <div class="qw-kv" style="margin-bottom:12px">
+        <span>Base URL <b class="qw-mono">${esc(base)}</b></span>
+        <span>API Key <b class="qw-mono">${esc(liveKey)}</b></span>
+        <span>模型 <b>${official.length}</b> 个官方 + <b>${aliases.length}</b> 个兼容别名</span>
+      </div>
+      <div class="qw-flex" style="flex-wrap:wrap">
+        <button class="qw-btn primary sm" onclick="gwSelfTest()">连通性自检</button>
+        <button class="qw-btn sm" onclick="navigator.clipboard.writeText('${esc(base)}').then(()=>toast('Base URL 已复制'))">复制 Base URL</button>
+        <button class="qw-btn sm" onclick="go('test')">去模型测试</button>
+        <span class="qw-muted" style="font-size:12px">自检会真的打一次 /v1/models 与 /v1/chat/completions（消耗极少积分）</span>
+      </div>
+      <div id="gwTestOut" style="margin-top:12px"></div>
+    </div>
+    <div class="qw-sec">
+      <div class="qw-toolbar"><h3 style="margin:0">接入片段</h3>
+        <div class="qw-tabs" style="margin:0">${GW_SNIPPET_TABS.map(([id, name]) => `<button class="${id === GW_SNIPPET ? 'on' : ''}" onclick="gwSnippet('${id}')">${name}</button>`).join('')}</div>
+        <button class="qw-btn sm" onclick="gwCopySnippet()">复制</button>
+      </div>
+      <div class="qw-code" id="gwSnippetBox"></div>
+    </div>
+    <div class="qw-sec">
+      <div class="qw-toolbar"><h3 style="margin:0">API Key</h3>
+        <button class="qw-btn primary sm" onclick="createKey()">新建 Key</button></div>
+      <div class="table-wrap"><table class="qw-table"><thead><tr>
+        <th>名称</th><th>Key</th><th class="num">请求数</th><th>状态</th><th>操作</th></tr></thead><tbody id="keyRows">
+        ${st.keys.length ? st.keys.map(k=>`<tr>
+          <td>${esc(k.name)}</td><td class="qw-mono">${esc(k.key)}</td><td class="num">${fmt(k.requests||0)}</td>
+          <td>${k.disabled?'<span class="qw-tag bad">已停用</span>':'<span class="qw-tag ok">生效中</span>'}</td>
+          <td class="qw-flex">
+            <button class="qw-btn sm" onclick="rotateKey('${k.id}')">轮换</button>
+            <button class="qw-btn sm" onclick="toggleKey('${k.id}',${!k.disabled})">${k.disabled?'启用':'停用'}</button>
+            <button class="qw-btn sm danger" onclick="delKey('${k.id}')">删除</button></td></tr>`).join('') : empty(5,'还没有 Key')}
+      </tbody></table></div>
+    </div>
+    <div class="qw-sec">
+      <div class="qw-toolbar"><h3 style="margin:0">模型目录（${official.length} 个官方模型）</h3>
+        <button class="qw-btn sm" onclick="syncModels()">同步官方目录</button>
+        <span class="qw-muted" style="font-size:12px">${aliases.length ? '另含兼容别名 ' + aliases.length + ' 个 · ' : ''}来源 ${esc(cat.source || '内置')} · 更新 ${catTime}</span></div>
+      <div class="table-wrap"><table class="qw-table"><thead><tr><th>模型 ID</th><th>显示名</th><th class="num">上下文上限</th><th class="num">输出上限</th><th class="num">倍率</th><th>标签</th></tr></thead><tbody>
+      ${official.map(m=>`<tr><td class="qw-mono">${esc(m.id)}</td><td>${esc(m.name)}</td><td class="num qw-muted">${m.limit?.context ? fmt(m.limit.context) : '—'}</td><td class="num qw-muted">${m.limit?.output ? fmt(m.limit.output) : '—'}</td><td class="num qw-muted">${m.price ? m.price + '×' : '—'}</td><td>${m.default?'<span class="qw-tag new">默认</span> ':''}${m.frontier?'<span class="qw-tag">前沿</span>':''}${m.vision?' <span class="qw-tag">视觉</span>':''}</td></tr>`).join('')}
+      </tbody></table></div>
+      ${aliases.length ? `<div class="qw-muted" style="font-size:11.5px;margin-top:8px">兼容别名：${aliases.map(a=>esc(a.id)+' → '+esc(a.upstream)).join('，')}</div>` : ''}
+    </div>`;
+  gwRenderSnippet();
+}
+async function createKey(){
+  const name = prompt('Key 名称', '新令牌');
+  if (name === null) return;
+  const r = await api('keys', {name});
+  await navigator.clipboard.writeText(r.key).catch(()=>{});
+  toast('已创建并复制：' + r.key.slice(0,14) + '…');
+  go('gateway');
+}
+async function toggleKey(id, disabled){ await api('keys', {id, disabled}); go('gateway'); }
+async function delKey(id){ if(!confirm('确定删除这个 Key？'))return; await api('keys/delete', {id}); go('gateway'); }
+async function rotateKey(id){
+  if (!confirm('轮换后旧 Key 立即失效，继续？')) return;
+  try {
+    const r = await api('keys/rotate', { id });
+    await navigator.clipboard.writeText(r.key).catch(()=>{});
+    toast('已轮换并复制新 Key');
+    go('gateway');
+  } catch (e) { toast(e.message, true); }
+}
+async function syncModels(){
+  try {
+    toast('正在同步官方模型目录…');
+    const r = await api('chat/models/sync', {});
+    toast('已同步：官方模型 ' + (r.count ?? 0) + ' 个');
+    go('gateway');
+  } catch (e) { toast(e.message, true); }
+}
+/* ---------------- 模型测试 ---------------- */
+const TEST_TABS = [['chat', '聊天'], ['image', '图片'], ['edit', '图片编辑'], ['video', '视频'], ['music', '音乐']];
+let TEST_KIND = 'chat';
+let TEST_CATALOG = null;
+let TEST_HISTORY = [];
+let TEST_LAST = null;
+
+function testGroups(){
+  const groups = { image: [], edit: [], video: [], music: [] };
+  for (const m of (TEST_CATALOG?.media || [])) {
+    if (m.type === 'video') groups.video.push(m);
+    else if (m.type === 'music') groups.music.push(m);
+    else if (m.action === 'edit') groups.edit.push(m);
+    else groups.image.push(m);
+  }
+  return groups;
+}
+
+async function renderTest(){
+  TEST_CATALOG = await api('test/models');
+  $('#qwMain').innerHTML = `
+    <div class="qw-sec">
+      <div class="qw-toolbar" style="margin-bottom:10px">
+        <div class="qw-tabs" style="margin:0">
+          ${TEST_TABS.map(([id, name]) => `<button class="${id === TEST_KIND ? 'on' : ''}" onclick="testSwitch('${id}')">${name}</button>`).join('')}
+        </div>
+        <button class="qw-btn sm" onclick="testReload()">刷新目录</button>
+        <span class="qw-muted" style="font-size:12px">走网关账号池；结果与耗时同步写进日志</span>
+      </div>
+      <div id="testForm"></div>
+    </div>
+    <div class="qw-sec">
+      <div class="qw-toolbar"><h3 style="margin:0">测试结果</h3>
+        <span id="testOutMeta" class="qw-muted" style="font-size:12px"></span></div>
+      <div id="testOut"><div class="qw-empty">选好模型点「开始测试」，结果会显示在这里</div></div>
+    </div>
+    <div class="qw-sec">
+      <div class="qw-toolbar"><h3 style="margin:0">本次会话记录</h3>
+        <button class="qw-btn sm" onclick="testClearHistory()">清空</button>
+        <span class="qw-muted" style="font-size:12px">最多保留 20 条，点「查看」回看结果</span></div>
+      <div class="table-wrap"><table class="qw-table"><thead><tr>
+        <th>时间</th><th>类型</th><th>模型</th><th>结果</th><th class="num">耗时</th><th class="num">首字</th><th class="num">Token</th><th>操作</th></tr></thead>
+        <tbody id="testHistRows"></tbody></table></div>
+    </div>
+    <div class="qw-sec">
+      <div class="qw-toolbar"><h3 style="margin:0">全部模型自检</h3>
+        <button class="qw-btn sm" onclick="testHealthAll(false)">测官方模型</button>
+        <button class="qw-btn sm" onclick="testHealthAll(true)">连别名一起测</button>
+        <span class="qw-muted" style="font-size:12px">逐个打一条 ping，会消耗少量积分</span></div>
+      <div id="testHealthOut"><div class="qw-muted" style="font-size:12px">还没跑过自检</div></div>
+    </div>`;
+  testRenderForm();
+  testRenderHistory();
+}
+async function testReload(){ TEST_CATALOG = null; await renderTest(); toast('目录已刷新'); }
+
+function testSwitch(kind){
+  TEST_KIND = kind;
+  renderTest();
+}
+
+function testRenderForm(){
+  const box = $('#testForm');
+  if (!box) return;
+  if (TEST_KIND === 'chat') { box.innerHTML = chatFormHtml(); testChatModelChange(); }
+  else { box.innerHTML = mediaFormHtml(); mediaFormSync(); }
+}
+
+function chatFormHtml(){
+  const chat = TEST_CATALOG?.chat || [];
+  const official = chat.filter(m => !m.alias);
+  const alias = chat.filter(m => m.alias);
+  // 默认档位：设置里的「模型测试默认档位」优先，其次 flash
+  const def = (BRAND.defaultModel && chat.some(m => m.id === BRAND.defaultModel))
+    ? BRAND.defaultModel
+    : (official.find(m => m.id === 'flash') ? 'flash' : (official[0]?.id || ''));
+  const opt = m => `<option value="${esc(m.id)}" ${m.id === def ? 'selected' : ''}>${esc(m.id)} · ${esc(m.name)}${m.frontier ? ' ★' : ''}</option>`;
+  return `
+    <div class="qw-grid2">
+      <label class="qw-field">模型
+        <select id="tcModel" class="qw-input" onchange="testChatModelChange()">
+          <optgroup label="官方模型（${official.length}）">${official.map(opt).join('')}</optgroup>
+          ${alias.length ? `<optgroup label="兼容别名（${alias.length}）">${alias.map(opt).join('')}</optgroup>` : ''}
+        </select>
+        <span class="qw-muted" style="font-size:11.5px">默认选中 <span class="qw-mono">${esc(def)}</span>（可在「系统 → 设置」改）；★ 为前沿模型，别名与官方模型等价</span>
+      </label>
+      <label class="qw-field">思考强度
+        <select id="tcEffort" class="qw-input"><option value="">默认（不发该字段）</option></select>
+        <span id="tcEffortHint" class="qw-muted" style="font-size:11.5px"></span>
+      </label>
+    </div>
+    <div id="tcInfo" class="qw-kv" style="margin:10px 0 12px"></div>
+    <label class="qw-field">System（可选）
+      <textarea id="tcSystem" class="qw-input" style="width:100%;height:52px;box-sizing:border-box" placeholder="留空则不发送 system 消息"></textarea>
+    </label>
+    <label class="qw-field" style="margin-top:10px">用户消息
+      <textarea id="tcPrompt" class="qw-input" style="width:100%;height:76px;box-sizing:border-box">用一句话介绍你自己</textarea>
+    </label>
+    <div class="qw-grid2" style="margin-top:10px">
+      <label class="qw-field">上游键直传（可选，排障用）
+        <input id="tcUpstream" class="qw-input" placeholder="填了就用它代替模型名，可试未收录的档位">
+      </label>
+      <div class="qw-flex" style="gap:14px;align-items:flex-end">
+        <label class="qw-field" style="width:110px">max_tokens
+          <input id="tcMax" class="qw-input" value="256" inputmode="numeric"></label>
+        <label class="qw-field" style="width:110px">temperature
+          <input id="tcTemp" class="qw-input" placeholder="默认"></label>
+        <label class="qw-flex" style="font-size:12px;color:var(--dim);padding-bottom:8px">
+          <input id="tcStream" type="checkbox" checked> 逐字显示</label>
+      </div>
+    </div>
+    <div class="qw-flex" style="margin-top:12px">
+      <button class="qw-btn primary" id="tcRun" onclick="runChatTest()">开始测试</button>
+      <button class="qw-btn" onclick="testAbort()">停止</button>
+      <span id="tcMsg" class="qw-muted" style="font-size:12px"></span>
+    </div>`;
+}
+
+function mediaFormHtml(){
+  const groups = testGroups();
+  const list = groups[TEST_KIND] || [];
+  return `
+    <div class="qw-grid2">
+      <label class="qw-field">模型（${esc(TEST_KIND)}，共 ${list.length} 个）
+        <select id="mxModel" class="qw-input">
+          ${list.map(m => `<option value="${esc(m.id)}">${esc(m.id)}${m.supported === false ? '（未支持）' : ''}</option>`).join('')}
+        </select>
+      </label>
+      <label class="qw-field" id="mxSizeWrap">尺寸（可空）
+        <input id="mxSize" class="qw-input" placeholder="1024x1024">
+      </label>
+    </div>
+    <label class="qw-field" style="margin-top:10px">提示词
+      <textarea id="mxPrompt" class="qw-input" style="width:100%;height:76px;box-sizing:border-box" placeholder="描述你想要的画面 / 音乐"></textarea>
+    </label>
+    <label class="qw-field" id="mxImagesWrap" style="margin-top:10px;display:none">图片 URL / data URL（一行一个）
+      <textarea id="mxImages" class="qw-input" style="width:100%;height:52px;box-sizing:border-box" placeholder="https://… 或 data:image/png;base64,…"></textarea>
+    </label>
+    <label class="qw-field" id="mxFilesWrap" style="margin-top:10px;display:none">或者直接选本地图片（会转成 data URL 上传）
+      <input id="mxFiles" type="file" accept="image/*" multiple class="qw-input" style="padding:6px">
+    </label>
+    <div class="qw-grid2" style="margin-top:10px">
+      <label class="qw-field" id="mxSecondsWrap" style="display:none">视频秒数
+        <input id="mxSeconds" class="qw-input" placeholder="例如 5" inputmode="numeric"></label>
+      <label class="qw-field" id="mxNWrap">数量 n（图片，可空）
+        <input id="mxN" class="qw-input" placeholder="1" inputmode="numeric"></label>
+    </div>
+    <div class="qw-flex" style="margin-top:12px">
+      <button class="qw-btn primary" id="mxSubmit" onclick="runMediaTest()">提交并等待结果</button>
+      <span id="mxMsg" class="qw-muted" style="font-size:12px"></span>
+    </div>`;
+}
+
+function mediaFormSync(){
+  const images = $('#mxImagesWrap');
+  if (!images) return;
+  images.style.display = (TEST_KIND === 'edit' || TEST_KIND === 'video') ? '' : 'none';
+  $('#mxFilesWrap').style.display = (TEST_KIND === 'edit' || TEST_KIND === 'video') ? '' : 'none';
+  $('#mxSecondsWrap').style.display = TEST_KIND === 'video' ? '' : 'none';
+  $('#mxSizeWrap').style.display = TEST_KIND === 'music' ? 'none' : '';
+  $('#mxNWrap').style.display = (TEST_KIND === 'image' || TEST_KIND === 'edit') ? '' : 'none';
+}
+
+function testChatModelChange(){
+  const id = $('#tcModel')?.value || '';
+  const meta = (TEST_CATALOG?.chat || []).find(m => m.id === id);
+  const effort = $('#tcEffort');
+  if (effort){
+    const supported = meta?.supported_efforts || [];
+    effort.innerHTML = `<option value="">默认（不发该字段）</option>` +
+      supported.map(item => `<option value="${esc(item)}">${esc(item)}</option>`).join('');
+    const hint = $('#tcEffortHint');
+    if (hint) hint.textContent = supported.length ? '该模型支持：' + supported.join(' / ') : '该模型不接受思考强度字段';
+  }
+  const info = $('#tcInfo');
+  if (info && meta){
+    const health = meta.health;
+    const probe = health ? (health.ok ? '<span class="qw-tag ok">上次自检可用</span>' : '<span class="qw-tag bad">上次自检失败</span>') : '<span class="qw-tag">未自检</span>';
+    info.innerHTML = [
+      `上游键 <b>${esc(meta.upstream)}</b>`,
+      `展示名 <b>${esc(meta.name)}</b>`,
+      `上下文 <b>${meta.context_length ? fmt(meta.context_length) : '—'}</b>`,
+      `倍率 <b>${meta.price_factor ? meta.price_factor + '×' : '—'}</b>`,
+      meta.frontier ? '<span class="qw-tag new">前沿</span>' : '',
+      probe,
+    ].filter(Boolean).join('');
+  }
+}
+
+function testAbort(){
+  if (window.__testAbort) { window.__testAbort.abort(); window.__testAbort = null; toast('已停止'); }
+  else toast('没有正在运行的测试');
+}
+
+async function runChatTest(){
+  const model = $('#tcModel').value;
+  const body = {
+    model,
+    prompt: $('#tcPrompt').value,
+    system: $('#tcSystem').value,
+    max_tokens: Number($('#tcMax').value || 256),
+    stream: $('#tcStream').checked,
+  };
+  if ($('#tcEffort').value) body.reasoning_effort = $('#tcEffort').value;
+  if ($('#tcTemp').value.trim()) body.temperature = Number($('#tcTemp').value);
+  const upstream = $('#tcUpstream').value.trim();
+  if (upstream) body.upstream = upstream;
+
+  const out = $('#testOut');
+  const started = Date.now();
+  const btn = $('#tcRun');
+  btn.disabled = true;
+  const msg = $('#tcMsg');
+  msg.textContent = '运行中…';
+  const clock = setInterval(() => {
+    const el = $('#tcClock');
+    if (el) el.textContent = ((Date.now() - started) / 1000).toFixed(1) + 's';
+  }, 100);
+  out.innerHTML = `<div class="qw-kv" style="margin-bottom:10px">
+      <span>模型 <b>${esc(upstream || model)}</b></span><span>状态 <b>请求中…</b></span>
+      <span>已等 <b id="tcClock">0.0s</b></span></div>
+    <pre class="qw-pre qw-caret" id="tcText" style="min-height:52px"></pre>`;
+  let wrote = false;
+  const render = result => {
+    TEST_LAST = result;
+    $('#testOutMeta').textContent = `${result.ok ? '成功' : '失败'} · ${fmt(result.ms)} ms` + (result.ttftMs != null ? ` · 首字 ${fmt(result.ttftMs)} ms` : '');
+    out.innerHTML = `
+      <div class="qw-kv" style="margin-bottom:10px">
+        <span>模型 <b>${esc(result.model)}</b></span>
+        <span>上游键 <b>${esc(result.upstream)}</b></span>
+        <span>状态 <b>${result.ok ? '<span class="qw-tag ok">成功</span>' : '<span class="qw-tag bad">失败</span>'}</b></span>
+        <span>耗时 <b>${fmt(result.ms)} ms</b></span>
+        <span>首字 <b>${result.ttftMs != null ? fmt(result.ttftMs) + ' ms' : '—'}</b></span>
+        <span>Token <b>${fmt(result.usage?.total_tokens ?? 0)}</b>${result.usage ? `（入 ${fmt(result.usage.prompt_tokens ?? 0)} / 出 ${fmt(result.usage.completion_tokens ?? 0)}）` : ''}</span>
+        <span>finish <b>${esc(result.finishReason || '—')}</b></span>
+        <span>账号 <b>${esc(result.account || '—')}</b></span>
+      </div>
+      ${result.error ? `<div class="qw-tag bad" style="margin-bottom:10px">${esc(result.error)}</div>` : ''}
+      <pre class="qw-pre" style="min-height:52px">${esc(result.text || '（没有正文）')}</pre>
+      ${result.reasoning ? `<details style="margin-top:10px"><summary class="qw-muted" style="font-size:12px;cursor:pointer">思考过程（${fmt(result.reasoning.length)} 字）</summary><pre class="qw-pre" style="margin-top:8px">${esc(result.reasoning)}</pre></details>` : ''}
+      ${(result.toolCalls || []).length ? `<details style="margin-top:10px"><summary class="qw-muted" style="font-size:12px;cursor:pointer">工具调用（${result.toolCalls.length}）</summary><pre class="qw-pre" style="margin-top:8px">${esc(JSON.stringify(result.toolCalls, null, 2))}</pre></details>` : ''}
+      <details style="margin-top:10px"><summary class="qw-muted" style="font-size:12px;cursor:pointer">原始结果 JSON</summary><pre class="qw-pre" style="margin-top:8px">${esc(JSON.stringify(result, null, 2))}</pre></details>`;
+  };
+  try {
+    if (!body.stream) {
+      const result = await api('test/chat', body);
+      render(result);
+      testPushHistory('chat', result);
+    } else {
+      const controller = new AbortController();
+      window.__testAbort = controller;
+      const response = await fetch('/admin/api/test/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(TOKEN ? { Authorization: 'Bearer ' + TOKEN } : {}) },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+      if (response.status === 401) { showLogin(); throw new Error('未登录'); }
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({}));
+        throw new Error(payload.error?.message || payload.error || ('HTTP ' + response.status));
+      }
+      const finish = await testReadSse(response, event => {
+        if (event.type === 'delta' && event.content) {
+          const target = $('#tcText');
+          if (target) { target.textContent += event.content; wrote = true; }
+        }
+        if (event.type === 'error') throw new Error(event.error || '测试失败');
+      });
+      if (!finish) throw new Error('上游没有返回结果');
+      render(finish);
+      testPushHistory('chat', finish);
+    }
+    msg.textContent = '';
+  } catch (error) {
+    if (error.name === 'AbortError') { msg.textContent = '已停止'; }
+    else {
+      msg.textContent = error.message;
+      if (!wrote) out.innerHTML = `<div class="qw-empty">测试失败：${esc(error.message)}</div>`;
+    }
+  } finally {
+    clearInterval(clock);
+    window.__testAbort = null;
+    btn.disabled = false;
+  }
+}
+
+/** 读取后台测试接口的 SSE，返回最后的 done 事件 */
+async function testReadSse(response, onEvent){
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let finish = null;
+  const handle = frame => {
+    const data = frame.split(/\r?\n/).filter(line => line.startsWith('data:')).map(line => line.slice(5).trimStart()).join('\n').trim();
+    if (!data) return;
+    let event;
+    try { event = JSON.parse(data) } catch { return }
+    if (event.type === 'done') finish = event;
+    if (onEvent) onEvent(event);
+  };
+  while (true) {
+    const { value, done } = await reader.read();
+    buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
+    let match;
+    while ((match = /\r?\n\r?\n/.exec(buffer))) {
+      handle(buffer.slice(0, match.index));
+      buffer = buffer.slice(match.index + match[0].length);
+    }
+    if (done) { if (buffer.trim()) handle(buffer); break }
+  }
+  return finish;
+}
+
+async function runMediaTest(){
+  const model = $('#mxModel').value;
+  const prompt = $('#mxPrompt').value.trim();
+  if (!model) return toast('没有可用模型', true);
+  if (!prompt) return toast('请填写提示词', true);
+  const body = { type: TEST_KIND, model, prompt };
+  const size = $('#mxSize');
+  if (size && size.value.trim()) body.size = size.value.trim();
+  if (TEST_KIND === 'video' && $('#mxSeconds').value.trim()) body.seconds = Number($('#mxSeconds').value.trim());
+  if ((TEST_KIND === 'image' || TEST_KIND === 'edit') && $('#mxN').value.trim()) body.n = Number($('#mxN').value.trim());
+  if (TEST_KIND === 'edit' || TEST_KIND === 'video') {
+    const images = $('#mxImages').value.split('\n').map(s => s.trim()).filter(Boolean);
+    const files = [...($('#mxFiles')?.files || [])];
+    for (const file of files) {
+      const dataUrl = await readFileAsDataUrl(file);
+      if (dataUrl) images.push(dataUrl);
+    }
+    if (TEST_KIND === 'edit' && !images.length) return toast('图片编辑需要至少一张图片 URL', true);
+    if (images.length) body.images = images;
+  }
+  const btn = $('#mxSubmit');
+  btn.disabled = true;
+  $('#mxMsg').textContent = '提交中…';
+  try {
+    const r = await api('media/submit', body);
+    $('#mxMsg').textContent = '已提交：' + r.id;
+    pollMedia(r.id, r.mediaType || TEST_KIND);
+  } catch (e) { toast(e.message, true); $('#mxMsg').textContent = ''; }
+  finally { btn.disabled = false; }
+}
+
+/** 本地文件 → data URL（图片编辑/视频首帧上传用） */
+function readFileAsDataUrl(file){
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => resolve('');
+    reader.readAsDataURL(file);
+  });
+}
+
+function pollMedia(id, mediaType){
+  const box = $('#testOut');
+  const started = Date.now();
+  const terminal = ['completed', 'succeeded', 'failed', 'rejected', 'cancelled', 'error', 'timeout'];
+  clearInterval(window.__mxTimer);
+  box.innerHTML = `<div class="qw-muted">任务 <span class="qw-mono">${esc(id)}</span> 已提交，等待处理…</div>`;
+  const tick = async () => {
+    if (!document.getElementById('testOut')) { clearInterval(window.__mxTimer); return; }
+    try {
+      const t = await api('media/task?id=' + encodeURIComponent(id));
+      const arts = t.artifacts || [];
+      const status = String(t.status || '').toLowerCase();
+      const urls = arts.map(a => a.url).filter(Boolean);
+      const isImage = mediaType === 'image' || mediaType === 'edit';
+      box.innerHTML =
+        `<div class="qw-kv" style="margin-bottom:10px">
+           <span>任务 <b class="qw-mono">${esc(id)}</b></span><span>状态 <b>${esc(status)}</b></span>
+           <span>已等 <b>${Math.round((Date.now() - started) / 1000)}s</b></span></div>` +
+        (t.error ? `<div class="qw-tag bad">${esc(t.error)}</div>` : '') +
+        (isImage && urls.length ? `<div class="qw-flex" style="gap:10px;flex-wrap:wrap;margin-top:8px">${urls.map(u => `<a href="${esc(u)}" target="_blank"><img src="${esc(u)}" style="max-width:280px;border-radius:8px;border:1px solid var(--line)"></a>`).join('')}</div>` : '') +
+        (!isImage && urls.length ? urls.map(u => `<div style="margin-top:6px"><a href="${esc(u)}" target="_blank">${esc(u)}</a></div>`).join('') : '');
+      if (terminal.includes(status)) {
+        clearInterval(window.__mxTimer);
+        const ms = Date.now() - started;
+        $('#testOutMeta').textContent = `${status} · ${Math.round(ms / 1000)}s`;
+        testPushHistory(mediaType, { ok: status === 'completed' || status === 'succeeded', model: id, ms, text: urls.join('\n'), finishReason: status });
+      }
+    } catch (e) {
+      clearInterval(window.__mxTimer);
+      box.innerHTML = `<div class="qw-empty">查询失败：${esc(e.message)}</div>`;
+    }
+  };
+  tick();
+  window.__mxTimer = setInterval(tick, 3000);
+}
+
+function testPushHistory(kind, result){
+  TEST_HISTORY.unshift({ ts: Date.now(), kind, result });
+  if (TEST_HISTORY.length > 20) TEST_HISTORY.length = 20;
+  testRenderHistory();
+}
+function testRenderHistory(){
+  const rows = $('#testHistRows');
+  if (!rows) return;
+  rows.innerHTML = TEST_HISTORY.length ? TEST_HISTORY.map((item, index) => {
+    const r = item.result || {};
+    return `<tr>
+      <td class="qw-muted">${new Date(item.ts).toLocaleTimeString('zh-CN', { hour12: false })}</td>
+      <td>${esc(item.kind)}</td>
+      <td class="qw-mono">${esc(r.model || '')}</td>
+      <td>${r.ok ? '<span class="qw-tag ok">成功</span>' : '<span class="qw-tag bad">失败</span>'}</td>
+      <td class="num">${fmt(r.ms || 0)} ms</td>
+      <td class="num">${r.ttftMs != null ? fmt(r.ttftMs) + ' ms' : '—'}</td>
+      <td class="num">${fmt(r.usage?.total_tokens ?? 0)}</td>
+      <td><button class="qw-btn sm" onclick="testShowHistory(${index})">查看</button></td></tr>`;
+  }).join('') : empty(8, '还没有记录');
+}
+function testShowHistory(index){
+  const item = TEST_HISTORY[index];
+  if (!item) return;
+  $('#testOut').innerHTML = `<div class="qw-kv" style="margin-bottom:10px">
+      <span>时间 <b>${new Date(item.ts).toLocaleString('zh-CN', { hour12: false })}</b></span>
+      <span>类型 <b>${esc(item.kind)}</b></span>
+      <span>结果 <b>${item.result.ok ? '成功' : '失败'}</b></span></div>
+    <pre class="qw-pre">${esc(JSON.stringify(item.result, null, 2))}</pre>`;
+}
+function testClearHistory(){ TEST_HISTORY = []; testRenderHistory(); }
+
+async function testHealthAll(includeAliases){
+  const box = $('#testHealthOut');
+  box.innerHTML = '<div class="qw-muted">自检中，每个模型一条 ping，稍等…</div>';
+  try {
+    const r = await api('models/health', includeAliases ? { scope: 'all' } : {});
+    const rows = r.results || [];
+    const ok = rows.filter(m => m.ok).length;
+    box.innerHTML = `<div class="qw-kv" style="margin-bottom:10px"><span>共 <b>${rows.length}</b> 个</span><span>可用 <b>${ok}</b> 个</span></div>
+      <div class="table-wrap"><table class="qw-table"><thead><tr><th>模型</th><th>上游键</th><th>结果</th><th class="num">耗时</th></tr></thead><tbody>
+      ${rows.map(m => `<tr><td class="qw-mono">${esc(m.model)}</td><td class="qw-mono qw-muted">${esc(m.upstream || '')}</td>
+        <td>${m.ok ? '<span class="qw-tag ok">可用</span>' : '<span class="qw-tag bad">' + esc(m.error || '失败') + '</span>'}</td>
+        <td class="num qw-muted">${fmt(m.ms)} ms</td></tr>`).join('')}
+      </tbody></table></div>`;
+    TEST_CATALOG = await api('test/models');
+    testChatModelChange();
+  } catch (e) { box.innerHTML = `<div class="qw-empty">${esc(e.message)}</div>`; }
+}
+/* ---------------- 账号 ---------------- */
+function accountTabs(active){
+  const tabs = [
+    { id: 'list', label: '账号列表', onclick: "go('accounts')" },
+    { id: 'credits', label: '积分与流水', onclick: "go('accounts','credits')" },
+  ];
+  return `<div class="qw-tabs">${tabs.map(t => `<button class="${t.id === active ? 'on' : ''}" onclick="${t.onclick}">${t.label}</button>`).join('')}</div>`;
+}
+async function renderAccounts(){
+  const st = await api('state');
+  STATE = st;
+  $('#qwMain').innerHTML = accountTabs('list') + '<div id="accBody"></div>';
+  $('#accBody').innerHTML = `
+    <div class="qw-sec">
+      <div class="qw-toolbar">
+        <button class="qw-btn primary sm" onclick="addAccount()">授权登录</button>
+        <button class="qw-btn sm" onclick="importAccount()">粘贴 Token 导入</button>
+        <button class="qw-btn sm" onclick="bulk('refresh')">全部刷新余额</button>
+        <button class="qw-btn sm" onclick="bulk('claim')">全部领取积分</button>
+        <span class="qw-muted" style="font-size:12px">共 ${st.accounts.length} 个账号 · 剩余 ${qfmt(st.stats.remaining)} 分</span>
+      </div>
+      <div class="table-wrap"><table class="qw-table"><thead><tr>
+        <th>账号</th><th>UID</th><th class="num">剩余积分</th><th class="num">已用</th><th>状态</th><th>操作</th></tr></thead><tbody>
+        ${st.accounts.length ? st.accounts.map(a=>`<tr>
+          <td><div>${esc(shortName(a))}</div><div class="qw-muted" style="font-size:11px">${a.identity?.target === 'biz' ? '企业 · ' + esc(a.identity.orgName || a.identity.teamId || '') + ' · ' : ''}${esc(a.plan || '—')}${a.organizationId ? ' · 组织 ' + esc(a.organizationId.slice(0,8)) + '…' : ''}</div>${enterpriseHint(a)}</td>
+          <td class="qw-mono qw-muted">${esc((a.uid||'').slice(0,8))}…</td>
+          <td class="num"><b>${qfmt(a.quota?.remaining ?? 0)}</b></td>
+          <td class="num qw-muted">${qfmt(a.quota?.used ?? 0)}</td>
+          <td>${a.status==='ok'?'<span class="qw-tag ok">正常</span>': a.status==='circuit_open'?'<span class="qw-tag bad" title="'+esc((a.breaker&&a.breaker.reason)||'连续认证失败')+'">已熔断</span>':'<span class="qw-tag bad">'+esc(a.status)+'</span>'}</td>
+          <td class="qw-flex">
+            ${a.status==='circuit_open' ? `<button class="qw-btn sm" onclick="accAct('account/enable','${a.id}')">启用</button>` : ''}
+            <button class="qw-btn sm" onclick="accAct('account/refresh','${a.id}')">刷新</button>
+            <button class="qw-btn sm" onclick="accAct('account/claim','${a.id}')">领取</button>
+            <button class="qw-btn sm" onclick="redeemCode('${a.id}')">兑换</button>
+            <button class="qw-btn sm" onclick="pickIdentity('${a.id}')">身份</button>
+            <button class="qw-btn sm" onclick="accAct('account/fingerprint','${a.id}')">换指纹</button>
+            <button class="qw-btn sm" onclick="editOrg('${a.id}')">组织</button>
+            <button class="qw-btn sm danger" onclick="delAcc('${a.id}')">删除</button></td></tr>`).join('') : empty(6,'还没有账号，点上方「添加账号」')}
+      </tbody></table></div>
+    </div>
+    <div class="qw-sec">
+      <h3>模型可用矩阵</h3><div class="sub">上游回「Model is not available for this user」的「账号 × 档位」会被暂时跳过；成功一次或到期自动解禁，也可手动解除。</div>
+      <div class="table-wrap"><table class="qw-table"><thead><tr>
+        <th>账号</th><th>上游档位</th><th>原因</th><th>记录时间</th><th>操作</th></tr></thead><tbody>
+        ${matrixRows(st)}
+      </tbody></table></div>
+    </div>
+    <div class="qw-sec" id="addSec" style="display:none">
+      <h3>添加账号</h3><div class="sub">打开授权链接完成登录，页面会自动检测并入库</div>
+      <div id="addBody"></div>
+    </div>`;
+}
+async function accAct(action, id){
+  try{ const r = await api(action, {id}); toast('完成'); go('accounts'); }
+  catch(e){ toast(e.message, true); }
+}
+async function delAcc(id){ if(!confirm('确定从池里删除这个账号？'))return; await api('account/delete',{id}); go('accounts'); }
+function matrixRows(st){
+  const rows = [];
+  const names = Object.fromEntries((st.accounts || []).map(a => [a.id, shortName(a)]));
+  for (const [accountId, table] of Object.entries(st.modelMatrix || {})) {
+    for (const [upstream, item] of Object.entries(table || {})) {
+      if (!item || item.ok !== false) continue;
+      rows.push(`<tr>
+        <td>${esc(names[accountId] || accountId)}</td>
+        <td class="qw-mono">${esc(upstream)}</td>
+        <td class="qw-muted" style="font-size:11.5px">${esc(item.error || '该档位不可用')}</td>
+        <td class="qw-muted">${ago(item.at)}</td>
+        <td><button class="qw-btn sm" onclick="resetMatrix('${esc(accountId)}','${esc(upstream)}')">解除</button></td></tr>`);
+    }
+  }
+  return rows.length ? rows.join('') : empty(5, '没有被标记不可用的账号 × 档位');
+}
+async function resetMatrix(accountId, upstream){
+  try { await api('models/matrix/reset', { accountId, upstream }); toast('已解除'); go('accounts'); }
+  catch (e) { toast(e.message, true); }
+}
+async function redeemCode(id){
+  const code = prompt('兑换码（提交到该账号所在的上游）', '');
+  if (code === null) return;
+  if (!String(code).trim()) { toast('兑换码不能为空', true); return; }
+  try {
+    const r = await api('account/redeem', { id, code: String(code).trim() });
+    toast(r.message || (r.ok ? '兑换已提交' : '兑换失败'), !r.ok);
+    if (r.ok) go('accounts');
+  } catch (e) { toast(e.message, true); }
+}
+async function editOrg(id){
+  const a = (STATE?.accounts || []).find(x => x.id === id) || {};
+  const cur = prompt('组织 ID（留空 = 自动识别 token 里的组织；切换组织需要对应组织的授权账号）', a.organizationId || '');
+  if (cur === null) return;
+  try { const r = await api('account/organization', { id, organizationId: cur }); toast(r.organizationId ? '已设为组织 ' + r.organizationId.slice(0, 8) + '…' : '已改为自动识别'); go('accounts'); }
+  catch (e) { toast(e.message, true); }
+}
+async function bulk(op){
+  toast('正在执行，账号多的话需要一两分钟…');
+  try{ const r = await api('bulk',{op}); const ok=r.results.filter(x=>x.ok).length; toast(`完成：${ok}/${r.results.length} 成功`); go('accounts'); }
+  catch(e){ toast(e.message,true); }
+}
+async function addAccount(){
+  $('#addSec').style.display='';
+  $('#addBody').innerHTML = '<div class="qw-empty">正在生成授权链接…</div>';
+  try{
+    const r = await api('login/start', {});
+    $('#addBody').innerHTML = `
+      <div class="qw-code" style="margin-bottom:12px">${esc(r.url)}</div>
+      <div class="qw-flex">
+        <button class="qw-btn sm" onclick="navigator.clipboard.writeText('${r.url}');toast('链接已复制')">复制链接</button>
+        <a class="qw-btn sm primary" href="${esc(r.url)}" target="_blank">打开授权页</a>
+        <span class="qw-muted" id="pollMsg" style="font-size:12px">等待授权…（5 分钟内有效）</span>
+      </div>`;
+    const t0 = Date.now();
+    const timer = setInterval(async ()=>{
+      if (Date.now()-t0 > 300000){ clearInterval(timer); $('#pollMsg').textContent='授权超时，请重新生成'; return; }
+      try{
+        const p = await api('login/poll?flowId=' + r.flowId);
+        if (p.status === 'ok'){ clearInterval(timer); toast('账号已添加'); go('accounts'); }
+      }catch(e){ clearInterval(timer); $('#pollMsg').textContent = e.message; }
+    }, 3000);
+  }catch(e){ $('#addBody').innerHTML = `<div class="qw-empty">${esc(e.message)}</div>`; }
+}
+
+/** 身份切换：个人 / 企业团队。授权时在浏览器里选的是“登录哪个账号”，
+ *  真正决定套餐与积分账本的是 token 的身份（target=c 个人 / target=biz + team_id 企业）。 */
+async function pickIdentity(id){
+  const a = (STATE?.accounts || []).find(x => x.id === id);
+  if (!a) return;
+  const current = a.identity?.target === 'biz' ? a.identity.teamId : 'c';
+  const rows = (a.identities || []).filter(i => i.orgType === 'enterprise').map(i => {
+    const usable = i.status === 'active' && i.hasActivePlan;
+    const tag = usable ? '<span class="qw-tag ok">可用</span>'
+      : i.pendingSeat ? '<span class="qw-tag bad">席位审批中</span>'
+      : `<span class="qw-tag bad">${esc(i.status || '未激活')}</span>`;
+    return `<div class="qw-flex" style="align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)">
+      <div><div>${esc(i.orgName || i.teamName || i.teamId)}</div>
+      <div class="qw-muted" style="font-size:11px">${esc(i.teamName || '')}${i.hasActivePlan ? ' · 有企业套餐' : ' · 无企业套餐'}</div></div>
+      <div class="qw-flex" style="gap:8px;align-items:center">${tag}
+        <button class="qw-btn sm${current === i.teamId ? ' primary' : ''}" onclick="doIdentity('${id}','biz','${i.teamId}')">${current === i.teamId ? '当前' : '切到这里'}</button></div>
+    </div>`;
+  }).join('');
+  const mask = document.createElement('div');
+  mask.className = 'qw-modal-mask';
+  mask.innerHTML = `<div class="qw-modal" style="width:560px">
+    <h3>切换账号身份</h3>
+    <div class="qw-muted" style="font-size:12px;margin-bottom:10px">
+      当前：<b>${esc(a.identity?.target === 'biz' ? (a.identity.orgName || '企业') : '个人')}</b> · 套餐 ${esc(a.plan || '—')} ·
+      积分 ${qfmt(a.quota?.remaining ?? 0)}。企业套餐与积分走企业账本，个人身份看不到。
+    </div>
+    <div class="qw-flex" style="align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)">
+      <div><div>个人身份</div><div class="qw-muted" style="font-size:11px">个人免费版 / 个人积分</div></div>
+      <button class="qw-btn sm${current === 'c' ? ' primary' : ''}" onclick="doIdentity('${id}','c','')">${current === 'c' ? '当前' : '切到这里'}</button>
+    </div>
+    ${rows || '<div class="qw-empty">这个账号没有企业身份</div>'}
+    <div class="qw-flex" style="margin-top:12px;justify-content:flex-end">
+      <button class="qw-btn sm" onclick="this.closest('.qw-modal-mask').remove()">关闭</button>
+    </div></div>`;
+  document.body.appendChild(mask);
+}
+async function doIdentity(id, target, teamId){
+  const btns = Array.from(document.querySelectorAll('.qw-modal-mask .qw-btn'));
+  btns.forEach(b => b.disabled = true);
+  try{
+    const r = await api('account/identity', { id, target, teamId });
+    document.querySelector('.qw-modal-mask')?.remove();
+    toast(`已切换到 ${target === 'biz' ? (r.account?.identity?.orgName || '企业身份') : '个人身份'}（${r.account?.plan || '—'}）`);
+    go('accounts');
+  }catch(e){ btns.forEach(b => b.disabled = false); toast(e.message, true); }
+}
+
+async function importAccount(){
+  const mask = document.createElement('div');
+  mask.className = 'qw-modal-mask';
+  mask.innerHTML = `<div class="qw-modal">
+    <h3>粘贴 Token 导入</h3>
+    <div class="qw-muted" style="font-size:12px;margin-bottom:10px">从客户端抓到的 access token 贴进来即可，uid 会自动解析</div>
+    <textarea id="impTok" class="qw-input" style="width:100%;height:110px;box-sizing:border-box;font-family:ui-monospace,Consolas,monospace;font-size:11.5px" placeholder="eyJhbGciOi..."></textarea>
+    <div class="qw-flex" style="margin-top:12px;justify-content:flex-end">
+      <button class="qw-btn sm" onclick="this.closest('.qw-modal-mask').remove()">取消</button>
+      <button class="qw-btn sm primary" onclick="doImport(this)">导入</button>
+    </div></div>`;
+  document.body.appendChild(mask);
+}
+async function doImport(btn){
+  const tok = document.getElementById('impTok').value.trim();
+  if (!tok) return toast('请先粘贴 token', true);
+  btn.disabled = true; btn.textContent = '导入中…';
+  try{
+    const r = await api('import', {access: tok});
+    toast('已导入：' + (r.account?.email || ''));
+    document.querySelector('.qw-modal-mask')?.remove();
+    go('accounts');
+  }catch(e){ toast(e.message, true); btn.disabled=false; btn.textContent='导入'; }
+}
+
+/* ---------------- 积分 ---------------- */
+async function renderCredits(days){
+  days = days || 7;
+  const r = await api('credits/history?days=' + days);
+  const upstream = r.source === 'upstream';
+  const balances = (r.balances || []).map(b => card(esc(b.name), qfmt(b.remaining) + ' 分', (b.plan || '—') + (b.organizationId ? ' · 组织 ' + esc(String(b.organizationId).slice(0, 8)) + '…' : '') + ' · 已用 ' + qfmt(b.used))).join('') || empty(1, '还没有账号');
+  const rows = upstream
+    ? (r.items || []).slice(0, 300).map(i => `<tr>
+        <td class="qw-muted">${i.ts ? new Date(i.ts).toLocaleString('zh-CN', { hour12: false }) : '—'}</td>
+        <td>${esc(i.type)}</td>
+        <td class="num" style="color:${String(i.amount).startsWith('-') ? 'var(--bad)' : 'var(--accent2)'}">${esc(i.amount)}</td>
+        <td>${esc(i.title)}</td>
+        <td class="qw-muted">${esc(i.source || '')}</td></tr>`).join('') || empty(5, '上游没有返回流水')
+    : (r.items || []).slice(0, 300).map(i => `<tr>
+        <td class="qw-muted">${i.ts ? new Date(i.ts).toLocaleString('zh-CN', { hour12: false }) : '—'}</td>
+        <td>${esc(i.type)}</td>
+        <td class="qw-mono">${esc(i.model)}</td>
+        <td class="num">${fmt(i.tokens)}</td>
+        <td class="num qw-muted">${i.ms ? fmt(i.ms) + ' ms' : '—'}</td>
+        <td>${i.ok ? '<span class="qw-tag ok">成功</span>' : '<span class="qw-tag bad">失败</span>'}</td></tr>`).join('') || empty(6, '窗口内没有记录');
+  $('#qwMain').innerHTML = accountTabs('credits') + '<div id="accBody"></div>';
+  $('#accBody').innerHTML = `
+    ${upstream ? '' : `<div class="qw-sec" style="border-color:var(--warn)"><div class="sub" style="margin:0">${esc(r.reason || '上游积分流水不可用，当前展示本地用量流水')}</div></div>`}
+    <div class="qw-sec"><div class="qw-toolbar"><h3 style="margin:0">积分余额</h3>
+      <span class="qw-muted" style="font-size:12px">来源：${upstream ? '上游积分流水' : '本地用量流水'}</span></div>
+      <div class="qw-cards">${balances}</div></div>
+    <div class="qw-sec"><div class="qw-toolbar"><h3 style="margin:0">${upstream ? '积分流水' : '调用流水'}</h3>
+      <div class="qw-tabs" style="margin:0">${[7,14,30].map(d => `<button class="${d===days?'on':''}" onclick="renderCredits(${d})">近 ${d} 天</button>`).join('')}</div></div>
+      <div class="table-wrap"><table class="qw-table"><thead><tr>
+        <th>时间</th><th>${upstream ? '类型' : '事件'}</th>${upstream ? '<th class="num">积分</th><th>说明</th><th>来源</th>' : '<th>模型</th><th class="num">Token</th><th class="num">耗时</th><th>结果</th>'}</tr></thead>
+        <tbody>${rows}</tbody></table></div></div>`;
+}
+
+/* ---------------- 用量 ---------------- */
+let USAGE_METRIC = 'tokens';
+const USAGE_RANGES = [[1, '今天'], [7, '近 7 天'], [14, '近 14 天'], [30, '近 30 天']];
+
+/** 1.2k / 3.4M / 5.6B —— 图表轴与卡片用 */
+function fmtShort(n){
+  n = Number(n) || 0;
+  if (n >= 1e9) return (n / 1e9).toFixed(n >= 1e10 ? 0 : 1) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + 'k';
+  return String(Math.round(n));
+}
+function pctText(n){ return ((Number(n) || 0) * 100).toFixed(1) + '%' }
+function msText(n){
+  n = Number(n) || 0;
+  return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 2) + ' s' : Math.round(n) + ' ms';
+}
+function usageSetMetric(kind){ USAGE_METRIC = kind; renderUsage(); }
+
+// 导出当前统计窗口的按日用量（Excel 直接打开；带 BOM 免得中文乱码）
+async function exportUsageCsv(days){
+  const range = Number(days) || Number(BRAND.usageDays) || 7;
+  let u;
+  try { u = await api('usage?days=' + range); } catch (error) { toast('导出失败：' + error.message); return; }
+  const cell = value => {
+    const s = String(value ?? '');
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const rows = [
+    ['日期', '请求数', '失败数', '输入Token', '输出Token', '平均耗时ms', '首字ms'],
+    ...u.byDay.map(d => [d.day, d.n, d.err, d.tokensIn, d.tokensOut, d.avgMs, d.ttftAvg]),
+  ];
+  const csv = '\ufeff' + rows.map(row => row.map(cell).join(',')).join('\r\n') + '\r\n';
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `qwenwork-usage-${u.byDay[0]?.day || 'export'}-${u.byDay[u.byDay.length - 1]?.day || ''}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+  toast('已导出 ' + u.byDay.length + ' 天用量');
+}
+
+/** 柱状图：Token（输入/输出堆叠）或请求数（成功/失败堆叠）；今天按小时 */
+function usageChart(u, metric){
+  const hourly = u.days === 1;
+  const rows = hourly
+    ? u.byHour.map(h => ({ label: String(h.hour).padStart(2, '0'), n: h.n, err: h.err || 0, tin: h.tokensIn || 0, tout: h.tokensOut || 0, total: h.tokens }))
+    : u.byDay.map(d => ({ label: d.day.slice(5), n: d.n, err: d.err, tin: d.tokensIn, tout: d.tokensOut, total: d.tokens }));
+  const value = r => metric === 'tokens' ? (r.tin + r.tout || r.total) : r.n;
+  const maxValue = Math.max(1, ...rows.map(value));
+  const step = rows.length > 24 ? 6 : rows.length > 16 ? 3 : rows.length > 9 ? 2 : 1;
+  const bars = rows.map(r => {
+    const total = value(r);
+    const tip = metric === 'tokens'
+      ? `${hourly ? r.label + ':00' : r.label} · Token ${fmt(r.tin + r.tout || r.total)}（入 ${fmt(r.tin)} / 出 ${fmt(r.tout)}） · 请求 ${fmt(r.n)}`
+      : `${hourly ? r.label + ':00' : r.label} · 请求 ${fmt(r.n)} · 失败 ${fmt(r.err)}`;
+    if (!total) return `<div class="ug-col" title="${esc(tip)}"><div class="ug-stack" style="height:100%"><div class="ug-seg zero"></div></div></div>`;
+    const height = Math.max(2, Math.round(total / maxValue * 100));
+    let segs;
+    if (metric === 'tokens') {
+      const sum = r.tin + r.tout;
+      segs = sum > 0
+        ? `${r.tout ? `<div class="ug-seg out" style="flex:${r.tout}"></div>` : ''}${r.tin ? `<div class="ug-seg in" style="flex:${r.tin}"></div>` : ''}`
+        : '<div class="ug-seg in" style="flex:1"></div>';
+    } else {
+      const ok = Math.max(0, r.n - r.err);
+      segs = `${r.err ? `<div class="ug-seg err" style="flex:${r.err}"></div>` : ''}${ok ? `<div class="ug-seg in" style="flex:${ok}"></div>` : ''}`;
+    }
+    return `<div class="ug-col" title="${esc(tip)}"><div class="ug-stack" style="height:${height}%">${segs}</div></div>`;
+  }).join('');
+  const labels = rows.map((r, i) => `<span>${i % step === 0 ? r.label : ''}</span>`).join('');
+  const legend = metric === 'tokens'
+    ? '<span class="ug-legend"><i class="ug-dot" style="background:var(--accent)"></i>输入<i class="ug-dot" style="background:var(--accent2);margin-left:12px"></i>输出</span>'
+    : '<span class="ug-legend"><i class="ug-dot" style="background:var(--accent)"></i>成功<i class="ug-dot" style="background:var(--bad);margin-left:12px"></i>失败</span>';
+  return `
+    <div class="ug-axis-row"><span class="ug-axis-max">${metric === 'tokens' ? fmtShort(maxValue) : fmtShort(maxValue) + ' 次'}</span>
+      <span class="ug-axis-min">0</span>${legend}</div>
+    <div class="ug-plot">${bars}</div>
+    <div class="ug-x">${labels}</div>`;
+}
+
+async function renderUsage(days){
+  const range = Number(days) || Number(BRAND.usageDays) || 7;
+  const u = await api('usage?days=' + range);
+  const rangeTabs = `<div class="qw-tabs" style="margin:0">${USAGE_RANGES.map(([d, label]) => `<button class="${d === range ? 'on' : ''}" onclick="renderUsage(${d})">${label}</button>`).join('')}</div>`;
+  const metricTabs = `<div class="qw-tabs" style="margin:0">${[['tokens', 'Token 用量'], ['requests', '请求数']].map(([k, label]) => `<button class="${k === USAGE_METRIC ? 'on' : ''}" onclick="usageSetMetric('${k}')">${label}</button>`).join('')}</div>`;
+  const hasSplit = (u.tokens.input + u.tokens.output) > 0;
+
+  if (!u.total) {
+    $('#qwMain').innerHTML = `
+      <div class="qw-toolbar">${rangeTabs}<span class="qw-muted" style="font-size:12px">统计窗口：${esc(u.byDay[0]?.day || '')} 起</span></div>
+      <div class="qw-sec"><div class="qw-empty" style="padding:52px 26px">
+        <div style="font-size:15px;color:var(--fg);margin-bottom:8px">这段时间还没有调用记录</div>
+        <div>用任意 API Key 调一次 <span class="qw-mono">/v1/chat/completions</span> 或去「模型测试」试跑一次，这里就会出现按日、按模型的统计。</div>
+        <div style="margin-top:16px"><button class="qw-btn primary sm" onclick="go('test')">去模型测试</button></div>
+      </div></div>`;
+    return;
+  }
+
+  const maxDayTokens = Math.max(1, ...u.byDay.map(d => d.tokens));
+  const maxModel = Math.max(1, ...u.byModel.map(m => m.n));
+  const kindChips = u.byKind.map(k => {
+    const label = { chat: '聊天', image: '生图', edit: '图片编辑', video: '视频', audio: '音乐/音频', media: '媒体' }[k.kind] || k.kind;
+    return `<span class="qw-tag">${esc(label)} · ${fmt(k.n)} 次 · ${pctText(k.share)}</span>`;
+  }).join(' ');
+  const trend = u.byDay.length > 1
+    ? (() => {
+        const half = Math.floor(u.byDay.length / 2) || 1;
+        const recent = u.byDay.slice(-half).reduce((s, d) => s + d.n, 0);
+        const before = u.byDay.slice(0, -half).reduce((s, d) => s + d.n, 0);
+        if (!before) return '窗口前半段没有请求';
+        const delta = (recent - before) / before;
+        return `后半段请求 ${delta >= 0 ? '↑' : '↓'} ${Math.abs(delta * 100).toFixed(1)}%`;
+      })()
+    : '今天实时累计';
+
+  $('#qwMain').innerHTML = `
+    <div class="qw-toolbar">${rangeTabs}
+      <span class="qw-muted" style="font-size:12px">数据来自 logs.jsonl（含轮转）· 媒体按次计入 · 统计时区 UTC+8</span>
+      <span style="flex:1"></span>
+      <button class="qw-btn sm" onclick="exportUsageCsv(${range})">导出 CSV</button>
+      <button class="qw-btn sm" onclick="renderUsage(${range})">刷新</button></div>
+
+    <div class="qw-cards">
+      ${card('请求数', fmt(u.total), `成功 ${fmt(u.total - u.errors)} · 失败 ${fmt(u.errors)}`)}
+      ${card('Token 用量', fmtShort(u.tokens.total), hasSplit ? `输入 ${fmtShort(u.tokens.input)} · 输出 ${fmtShort(u.tokens.output)}` : '上游未返回输入/输出拆分')}
+      ${card('平均耗时', msText(u.avgMs), `P95 ${msText(u.p95Ms)} · 首字 ${u.ttftAvg ? msText(u.ttftAvg) : '—'}`)}
+      ${card('成功率', pctText(u.successRate), u.errors ? `${fmt(u.errors)} 次失败` : '没有失败请求')}
+    </div>
+
+    <div class="qw-sec">
+      <div class="qw-toolbar" style="margin-bottom:10px">
+        <h3 style="margin:0">${u.days === 1 ? '今天按小时' : '按日用量'}</h3>
+        <span class="qw-muted" style="font-size:12px">${trend}</span>
+        <span style="flex:1"></span>${metricTabs}</div>
+      ${usageChart(u, USAGE_METRIC)}
+      <div class="qw-muted" style="font-size:11.5px;margin-top:10px">${u.days === 1 ? '按小时聚合（0–23 点），悬停看明细。' : '每根柱子一天，悬停看当天明细。'}合计 ${fmt(u.total)} 次请求、${fmt(u.tokens.total)} Token。</div>
+    </div>
+
+    <div class="qw-sec">
+      <h3>按模型</h3><div class="sub">调用量、Token 与耗时；占该窗口总请求的比例</div>
+      <div class="table-wrap"><table class="qw-table"><thead><tr>
+        <th>模型</th><th class="num">请求数</th><th class="num">失败</th><th class="num">输入 Token</th><th class="num">输出 Token</th><th class="num">平均耗时</th><th style="width:170px">占比</th></tr></thead><tbody>
+        ${u.byModel.length ? u.byModel.map(m => `<tr>
+          <td class="qw-mono">${esc(m.model)}</td>
+          <td class="num"><b>${fmt(m.n)}</b></td>
+          <td class="num">${m.err ? `<span class="qw-tag bad">${fmt(m.err)}</span>` : '<span class="qw-muted">0</span>'}</td>
+          <td class="num qw-muted">${fmt(m.tokensIn)}</td>
+          <td class="num qw-muted">${fmt(m.tokensOut)}</td>
+          <td class="num qw-muted">${m.avgMs ? msText(m.avgMs) : '—'}</td>
+          <td><div class="qw-flex"><div class="qw-bar" style="flex:1"><i style="width:${Math.round(m.n / maxModel * 100)}%"></i></div>
+            <span class="qw-muted" style="font-size:11.5px;min-width:44px;text-align:right">${pctText(m.share)}</span></div></td></tr>`).join('') : empty(7, '暂无数据')}
+      </tbody></table></div>
+    </div>
+
+    <div class="qw-sec">
+      <h3>按 API Key</h3><div class="sub">哪把 Key 在用、用了多少</div>
+      <div class="table-wrap"><table class="qw-table"><thead><tr>
+        <th>Key</th><th class="num">请求数</th><th class="num">Token</th><th class="num">平均耗时</th><th class="num">占比</th></tr></thead><tbody>
+        ${u.byKey.length ? u.byKey.map(k => `<tr>
+          <td>${esc(k.key)}</td><td class="num">${fmt(k.n)}</td>
+          <td class="num qw-muted">${fmt(k.tokens)}</td>
+          <td class="num qw-muted">${k.avgMs ? msText(k.avgMs) : '—'}</td>
+          <td class="num qw-muted">${pctText(k.share)}</td></tr>`).join('') : empty(5, '暂无数据')}
+      </tbody></table></div>
+    </div>
+
+    <div class="qw-sec">
+      <h3>按账号</h3><div class="sub">号池里谁在扛量</div>
+      <div class="table-wrap"><table class="qw-table"><thead><tr>
+        <th>账号</th><th class="num">请求数</th><th class="num">失败</th><th class="num">Token</th><th class="num">占比</th></tr></thead><tbody>
+        ${u.byAccount.length ? u.byAccount.map(a => `<tr>
+          <td class="qw-mono">${esc(String(a.account).length > 30 ? String(a.account).slice(0, 28) + '…' : a.account)}</td>
+          <td class="num">${fmt(a.n)}</td><td class="num">${a.err || 0}</td>
+          <td class="num qw-muted">${fmt(a.tokens)}</td>
+          <td class="num qw-muted">${pctText(a.share)}</td></tr>`).join('') : empty(5, '暂无数据')}
+      </tbody></table></div>
+    </div>
+
+    <div class="qw-sec">
+      <div class="qw-toolbar"><h3 style="margin:0">按类型</h3><span class="qw-muted" style="font-size:12px">聊天 / 生图 / 视频 / 音乐</span></div>
+      <div class="qw-flex" style="flex-wrap:wrap">${kindChips || '<span class="qw-muted">暂无数据</span>'}</div>
+    </div>
+
+    <div class="qw-sec">
+      <h3>按日明细</h3><div class="sub">和上方图表同源，便于对账</div>
+      <div class="table-wrap"><table class="qw-table"><thead><tr>
+        <th>日期</th><th class="num">请求数</th><th class="num">失败</th><th class="num">输入 Token</th><th class="num">输出 Token</th><th class="num">平均耗时</th><th style="width:150px">Token 占比</th></tr></thead><tbody>
+        ${u.byDay.slice().reverse().map(d => `<tr>
+          <td class="qw-mono">${esc(d.day)}</td><td class="num">${fmt(d.n)}</td><td class="num">${d.err || 0}</td>
+          <td class="num qw-muted">${fmt(d.tokensIn)}</td><td class="num qw-muted">${fmt(d.tokensOut)}</td>
+          <td class="num qw-muted">${d.avgMs ? msText(d.avgMs) : '—'}</td>
+          <td><div class="qw-bar"><i style="width:${Math.round(d.tokens / maxDayTokens * 100)}%"></i></div></td></tr>`).join('')}
+      </tbody></table></div>
+    </div>`;
+}
+
+/* ---------------- 系统（设置 / 运行日志） ---------------- */
+const SYSTEM_TABS = [
+  { id: 'settings', label: '设置', onclick: "go('system')" },
+  { id: 'logs', label: '运行日志', onclick: "go('system','logs')" },
+];
+function systemTabs(active){
+  return `<div class="qw-tabs">${SYSTEM_TABS.map(t => `<button class="${t.id === active ? 'on' : ''}" onclick="${t.onclick}">${t.label}</button>`).join('')}</div>`;
+}
+function sysBody(){
+  $('#qwMain').innerHTML = systemTabs('settings') + '<div id="sysBody"></div>';
+  return $('#sysBody');
+}
+
+async function renderSettings(){
+  const [st, s, fb] = await Promise.all([api('state'), api('settings'), api('fallbacks')]);
+  STATE = st;
+  SETTINGS = s.settings;
+  const fallbacks = fb.fallbacks || {};
+  applyBranding(s.branding);
+  const settings = s.settings;
+  const rt = s.runtime || {};
+  const panelUrl = location.origin + '/admin';
+  const modelOptions = ['<option value="">自动（用上游默认）</option>']
+    .concat((st.models || []).map(m => `<option value="${esc(m.id)}" ${m.id === settings.defaultModel ? 'selected' : ''}>${esc(m.id)}${m.canonical === false ? '（别名）' : ''}</option>`))
+    .join('');
+  const usageOptions = [[1, '今天'], [7, '近 7 天'], [14, '近 14 天'], [30, '近 30 天']]
+    .map(([v, label]) => `<option value="${v}" ${v === settings.usageDays ? 'selected' : ''}>${label}</option>`).join('');
+  const host = sysBody();
+  host.innerHTML = `
+    <div class="qw-sec"><h3>系统外观</h3><div class="sub">保存后立即生效：侧边栏品牌、浏览器标题、登录页、favicon 都会跟着变</div>
+      <div class="qw-grid2" style="gap:14px">
+        <label class="qw-field">系统名称（最多 40 字，留空用默认名）
+          <input id="setName" class="qw-input" maxlength="40" value="${esc(settings.systemName)}" oninput="settingsPreview()" placeholder="例如：公司自建 AI 网关">
+        </label>
+        <label class="qw-field">副标题（显示在名称下方，可留空）
+          <input id="setSub" class="qw-input" maxlength="60" value="${esc(settings.systemSubtitle)}" oninput="settingsPreview()" placeholder="例如：internal gateway">
+        </label>
+        <label class="qw-field">项目仓库地址（留空则隐藏侧边栏入口）
+          <input id="setRepo" class="qw-input" maxlength="300" value="${esc(settings.repoUrl)}" placeholder="https://github.com/you/repo">
+        </label>
+        <label class="qw-field">文档地址（可选，留空则隐藏）
+          <input id="setDocs" class="qw-input" maxlength="300" value="${esc(settings.docsUrl)}" placeholder="https://your-docs.example.com">
+        </label>
+      </div>
+      <div class="qw-flex" style="margin-top:12px;gap:12px;flex-wrap:wrap">
+        <div class="qw-brand-preview"><span id="setPreviewMark" class="qw-brand-preview-mark">Q</span>
+          <span><b id="setPreviewName">QwenWorkToApi</b><i id="setPreviewSub">gateway console</i></span></div>
+        <button class="qw-btn sm primary" onclick="saveSettings(this)">保存设置</button>
+      </div>
+    </div>
+
+    <div class="qw-sec"><h3>默认行为</h3><div class="sub">影响面板默认值与定时任务；不改变网关对外协议</div>
+      <div class="qw-grid2" style="gap:14px">
+        <label class="qw-field">模型测试默认档位
+          <select id="setModel" class="qw-input">${modelOptions}</select>
+        </label>
+        <label class="qw-field">用量页默认时间范围
+          <select id="setUsageDays" class="qw-input">${usageOptions}</select>
+        </label>
+        <label class="qw-field">总览自动刷新（秒，0 = 关闭）
+          <input id="setRefresh" class="qw-input" type="number" min="0" max="3600" value="${settings.refreshSec}">
+        </label>
+        <label class="qw-field">每日自动领取积分
+          <span class="qw-flex" style="height:34px"><input id="setClaim" type="checkbox" ${settings.claimEnabled ? 'checked' : ''}>
+            <span class="qw-muted" style="font-size:12px">每小时检查一次，有可领取的积分就自动领</span></span>
+        </label>
+      </div>
+      <div class="qw-flex" style="margin-top:12px;justify-content:flex-end"><button class="qw-btn sm primary" onclick="saveSettings(this)">保存设置</button></div>
+    </div>
+
+    <div class="qw-sec"><h3>告警 Webhook</h3>
+      <div class="sub">余额不足 / 额度耗尽 / 连续失败 / 签名组件缺失时 POST 一条文本消息；兼容钉钉、企业微信机器人。冷却期内同一事件只发一次。</div>
+      <div class="qw-grid2" style="gap:14px">
+        <label class="qw-field" style="grid-column:1/-1">Webhook 地址（留空 = 关闭告警）
+          <input id="setAlertUrl" class="qw-input" maxlength="500" value="${esc(settings.alertWebhookUrl || '')}" placeholder="https://oapi.dingtalk.com/robot/send?access_token=...">
+        </label>
+        <label class="qw-field">低余额阈值（剩余积分 ≤ 该值时告警，0 = 关闭）
+          <input id="setAlertBalance" class="qw-input" type="number" min="0" step="1" value="${Number(settings.alertMinBalance || 0)}">
+        </label>
+        <label class="qw-field">连续失败阈值（5 分钟内达到就告警，0 = 关闭）
+          <input id="setAlertErrors" class="qw-input" type="number" min="0" max="1000" value="${Number(settings.alertErrorThreshold || 0)}">
+        </label>
+        <label class="qw-field">同一事件冷却（秒）
+          <input id="setAlertCooldown" class="qw-input" type="number" min="0" max="86400" value="${Number(settings.alertCooldownSec ?? 300)}">
+        </label>
+      </div>
+      <div class="qw-flex" style="margin-top:12px;gap:8px">
+        <button class="qw-btn sm primary" onclick="saveSettings(this)">保存设置</button>
+        <button class="qw-btn sm" onclick="testAlert(this)">发送测试告警</button>
+      </div>
+    </div>
+
+    <div class="qw-sec"><h3>模型降级链</h3>
+      <div class="sub">主模型返回 429/5xx 时，按链自动切到下一个模型（最多 5 个，自动去重防环）。JSON 格式：{"qwen4-max": ["qwen3.8-max", "deepseek-v4.1-flash"]}</div>
+      <textarea id="setFallbacks" class="qw-input" spellcheck="false" style="width:100%;box-sizing:border-box;min-height:110px;font-family:ui-monospace,monospace;font-size:12px">${esc(JSON.stringify(fallbacks, null, 2))}</textarea>
+      <div class="qw-flex" style="margin-top:10px;gap:8px">
+        <button class="qw-btn sm primary" onclick="saveFallbacks(this)">保存降级链</button>
+        <span id="fallbackPreview" class="qw-muted" style="font-size:12px">${Object.keys(fallbacks).length ? '已配置 ' + Object.keys(fallbacks).length + ' 条链' : '尚未配置'}</span>
+      </div>
+    </div>
+
+    <div class="qw-sec"><h3>面板密码</h3><div class="sub">修改后立即生效，该账号旧会话全部失效</div>
+      <div style="display:grid;gap:10px;max-width:340px">
+        <input id="curPwd" class="qw-input" type="password" placeholder="当前密码">
+        <input id="newPwd" class="qw-input" type="password" placeholder="新密码（至少 6 位）">
+        <button class="qw-btn primary" onclick="changePwd()">修改密码</button>
+      </div></div>
+
+    <div class="qw-sec"><h3>网关信息</h3><div class="sub">运行状态与版本</div>
+      <table class="qw-table"><tbody>
+        <tr><td style="width:170px" class="qw-muted">系统名称</td><td>${esc(settings.systemName)}</td></tr>
+        <tr><td class="qw-muted">面板地址</td><td class="qw-mono">${esc(panelUrl)}
+          <button class="qw-btn sm" style="margin-left:8px" onclick="navigator.clipboard.writeText('${esc(panelUrl)}').then(()=>toast('已复制'))">复制</button></td></tr>
+        <tr><td class="qw-muted">接口地址</td><td class="qw-mono">${esc(location.origin)}/v1</td></tr>
+        <tr><td class="qw-muted">监听地址</td><td class="qw-mono">${esc(rt.host || '0.0.0.0')}:${esc(String(rt.port || 12345))}</td></tr>
+        <tr><td class="qw-muted">面板版本</td><td class="qw-mono">${esc(rt.appVersion || st.version || '—')}</td></tr>
+        <tr><td class="qw-muted">账号数</td><td>${st.stats.accounts} 个（${st.stats.usable} 个可用）</td></tr>
+        <tr><td class="qw-muted">模型数</td><td>${st.models.length} 个公开名（官方 ${st.models.filter(m=>m.canonical!==false).length} + 别名 ${st.models.filter(m=>m.canonical===false).length}）</td></tr>
+        <tr><td class="qw-muted">API Key</td><td>${st.keys.length} 个</td></tr>
+        <tr><td class="qw-muted">剩余积分</td><td>${qfmt(st.stats.remaining)}</td></tr>
+        <tr><td class="qw-muted">客户端版本</td><td class="qw-mono">${esc(rt.version || '—')} / ${esc(rt.releaseVersion || '—')}</td></tr>
+        <tr><td class="qw-muted">签名组件</td><td class="qw-mono">${rt.ok ? '就绪 ' + esc(String(rt.sha256 || '').slice(0, 16)) + '…' : esc(rt.error || '缺失')}</td></tr>
+        <tr><td class="qw-muted">模型目录</td><td>${esc(st.catalog?.source || '内置')} · ${st.catalog?.upstreams ?? 0} 个官方档位${st.catalog?.fetchedAt ? ' · ' + new Date(st.catalog.fetchedAt).toLocaleString('zh-CN', { hour12: false }) + ' 同步' : ''}</td></tr>
+      </tbody></table></div>
+
+    <div class="qw-sec"><h3>维护</h3><div class="sub">模型自检在「模型测试」页，那里能直接看正文和耗时</div>
+      <div class="qw-flex" style="flex-wrap:wrap">
+        <button class="qw-btn sm" onclick="syncModels()">同步官方模型目录</button>
+        <button class="qw-btn sm" onclick="go('test')">去模型测试</button>
+        <button class="qw-btn sm" onclick="go('system','logs')">看运行日志</button>
+      </div></div>`;
+  settingsPreview();
+}
+function settingsPreview(){
+  if (!$('#setPreviewName')) return;
+  const name = $('#setName').value.trim() || 'QwenWorkToApi';
+  const sub = $('#setSub').value.trim();
+  $('#setPreviewName').textContent = name;
+  $('#setPreviewSub').textContent = sub || 'gateway console';
+  $('#setPreviewMark').textContent = Array.from(name)[0] || 'Q';
+}
+async function saveSettings(btn){
+  if (btn) btn.disabled = true;
+  try {
+    const refreshRaw = $('#setRefresh').value;
+    const body = {
+      systemName: $('#setName').value,
+      systemSubtitle: $('#setSub').value,
+      repoUrl: $('#setRepo').value.trim(),
+      docsUrl: $('#setDocs').value.trim(),
+      defaultModel: $('#setModel').value,
+      usageDays: Number($('#setUsageDays').value || 7),
+      refreshSec: refreshRaw === '' ? 30 : Number(refreshRaw),
+      claimEnabled: !!$('#setClaim').checked,
+      alertWebhookUrl: ($('#setAlertUrl')?.value || '').trim(),
+      alertMinBalance: Number($('#setAlertBalance')?.value || 0),
+      alertErrorThreshold: Number($('#setAlertErrors')?.value || 0),
+      alertCooldownSec: Number($('#setAlertCooldown')?.value ?? 300),
+    };
+    const r = await api('settings', body);
+    SETTINGS = r.settings;
+    applyBranding(r.branding);
+    toast('设置已保存');
+    await renderSettings();
+  } catch (e) { toast(e.message, true); }
+  finally { if (btn) btn.disabled = false; }
+}
+async function saveFallbacks(btn){
+  if (btn) btn.disabled = true;
+  try {
+    let parsed;
+    try { parsed = JSON.parse($('#setFallbacks').value || '{}'); }
+    catch { throw new Error('不是合法 JSON，请检查引号和逗号'); }
+    const r = await api('fallbacks', { fallbacks: parsed });
+    $('#fallbackPreview').textContent = `已保存 ${Object.keys(r.fallbacks || {}).length} 条链`;
+    toast('降级链已保存');
+  } catch (e) { toast(e.message, true); }
+  finally { if (btn) btn.disabled = false; }
+}
+async function testAlert(btn){
+  if (btn) btn.disabled = true;
+  try {
+    const r = await api('alerts/test', {});
+    toast(r.sent ? '测试告警已发送，请查看机器人' : '未发送：' + (r.reason || '未知原因'), !r.sent);
+  } catch (e) { toast(e.message, true); }
+  finally { if (btn) btn.disabled = false; }
+}
+async function changePwd(){
+  try{
+    const r = await api('password', {current:$('#curPwd').value, next:$('#newPwd').value});
+    TOKEN = r.token; localStorage.setItem('qw_token', TOKEN);
+    toast('密码已修改');
+  }catch(e){ toast(e.message, true); }
+}
+
+/* ---------------- 运行日志 ---------------- */
+let LOG_FILTER = { type: '', q: '', auto: false };
+let LOG_TIMER = null;
+
+async function renderLogs(){
+  const r = await api('logs?n=300');
+  const all = r.logs || [];
+  const types = [...new Set(all.map(l => l.type).filter(Boolean))].sort();
+  const keep = l => (!LOG_FILTER.type || l.type === LOG_FILTER.type)
+    && (!LOG_FILTER.q || JSON.stringify(l).toLowerCase().includes(LOG_FILTER.q.toLowerCase()));
+  const rows = all.filter(keep);
+  const host = sysBody();
+  host.innerHTML = `
+    <div class="qw-sec">
+      <div class="qw-toolbar"><h3 style="margin:0">运行日志</h3>
+        <select class="qw-input" style="width:150px" onchange="logSetType(this.value)">
+          <option value="">全部类型</option>
+          ${types.map(t => `<option value="${esc(t)}" ${t === LOG_FILTER.type ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+        </select>
+        <input class="qw-input" style="width:200px" placeholder="搜索模型 / Key / 错误" value="${esc(LOG_FILTER.q)}"
+               onchange="logSetQuery(this.value)">
+        <button class="qw-btn sm" onclick="renderLogs()">刷新</button>
+        <label class="qw-flex" style="font-size:12px;color:var(--dim)">
+          <input type="checkbox" ${LOG_FILTER.auto ? 'checked' : ''} onchange="logSetAuto(this.checked)"> 自动刷新（5s）</label>
+        <span class="qw-muted" style="font-size:12px">显示 ${fmt(rows.length)} / ${fmt(all.length)} 条</span></div>
+      <div class="qw-code qw-log" style="max-height:60vh;overflow:auto">${rows.length ? rows.map(l=>{
+        const ts = l.ts ? new Date(l.ts).toLocaleString('zh-CN',{hour12:false}) : '';
+        const bad = String(l.type || '').endsWith('_error') || l.ok === false;
+        const extra = [l.model, l.upstream && l.upstream !== l.model ? '→' + l.upstream : '', l.key || l.account, l.mediaType,
+          l.tokens ? l.tokens + ' tok' : '', l.ttft ? 'ttft ' + l.ttft + 'ms' : '', l.ms ? fmt(l.ms) + 'ms' : '',
+          l.status ? 'HTTP ' + l.status : ''].filter(Boolean).join('  ');
+        return `<div style="${bad ? 'color:var(--bad)' : ''}"><span class="t">${ts}</span>  ${esc(l.type||'')}  ${esc(extra)}  ${esc(l.error||l.msg||'')}</div>`;
+      }).join('') : '<div class="qw-empty">没有匹配的日志</div>'}</div>
+    </div>`;
+  logAutoRefresh();
+}
+function logAutoRefresh(){
+  if (LOG_TIMER) { clearInterval(LOG_TIMER); LOG_TIMER = null }
+  if (!LOG_FILTER.auto) return;
+  LOG_TIMER = setInterval(() => {
+    if (TAB !== 'system' || SUB !== 'logs') { clearInterval(LOG_TIMER); LOG_TIMER = null; return }
+    renderLogs();
+  }, 5000);
+}
+function logSetType(value){ LOG_FILTER.type = value; renderLogs(); }
+function logSetQuery(value){ LOG_FILTER.q = value.trim(); renderLogs(); }
+function logSetAuto(value){ LOG_FILTER.auto = value; logAutoRefresh() }
+
+/* ---------------- 两步验证 ---------------- */
+async function renderUsers(){
+  let me = { totp: Boolean(ME.totp) };
+  try {
+    const s = await api('session');
+    me = { totp: Boolean(s.totpEnabled) };
+  } catch (e) { toast(e.message, true); }
+  const totpOn = me.totp;
+  $('#qwMain').innerHTML = `
+    <div class="qw-sec"><h3>两步验证（TOTP）</h3>
+      <div class="sub">开启后登录需要「密码 + 6 位动态验证码」，支持 Google Authenticator / 1Password / Microsoft Authenticator 等。</div>
+      <div class="qw-flex" style="gap:10px;align-items:center">
+        <span class="qw-tag ${totpOn ? 'ok' : 'bad'}">${totpOn ? '已开启' : '未开启'}</span>
+        ${totpOn
+          ? '<button class="qw-btn sm" onclick="disableTotp(this)">关闭两步验证</button>'
+          : '<button class="qw-btn sm primary" onclick="setupTotp(this)">开始绑定</button>'}
+      </div>
+      <div id="totpBox" style="display:none;margin-top:14px"></div>
+    </div>`;
+}
+
+async function setupTotp(btn){
+  if (btn) btn.disabled = true;
+  try {
+    const r = await api('totp/setup', {});
+    const box = $('#totpBox');
+    box.style.display = '';
+    box.innerHTML = `
+      <div class="qw-sec" style="margin:0">
+        <div class="qw-muted" style="font-size:12px;margin-bottom:8px">在验证器 App 里添加账号（手动输入密钥或打开链接）：</div>
+        <div class="qw-mono" style="font-size:13px;word-break:break-all;background:var(--bg);padding:8px;border-radius:6px">${esc(r.secret)}</div>
+        <div style="font-size:11px;margin:8px 0;word-break:break-all"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a></div>
+        <div class="qw-flex" style="gap:8px">
+          <input id="totpCode" class="qw-input" inputmode="numeric" maxlength="6" placeholder="输入 App 里的 6 位验证码" style="max-width:240px">
+          <button class="qw-btn sm primary" onclick="enableTotp(this)">确认启用</button>
+        </div>
+        <div class="qw-muted" style="font-size:11px;margin-top:8px">验证码每 30 秒变化；设备时间不准会导致校验失败。</div>
+      </div>`;
+  } catch (e) { toast(e.message, true); }
+  finally { if (btn) btn.disabled = false; }
+}
+async function enableTotp(btn){
+  if (btn) btn.disabled = true;
+  try {
+    await api('totp/enable', { code: $('#totpCode').value.trim() });
+    ME.totp = true;
+    toast('两步验证已开启');
+    await renderUsers();
+  } catch (e) { toast(e.message, true); }
+  finally { if (btn) btn.disabled = false; }
+}
+async function disableTotp(btn){
+  const password = prompt('输入当前密码以关闭两步验证');
+  if (!password) return;
+  const code = prompt('输入当前 6 位验证码');
+  if (!code) return;
+  if (btn) btn.disabled = true;
+  try {
+    await api('totp/disable', { password, code });
+    ME.totp = false;
+    toast('两步验证已关闭');
+    await renderUsers();
+  } catch (e) { toast(e.message, true); }
+  finally { if (btn) btn.disabled = false; }
+}
+/* ---------------- 媒体产物画廊 ---------------- */
+let MEDIA_FILTER = '';
+async function renderMedia(type){
+  const filter = typeof type === 'string' ? type : MEDIA_FILTER;
+  MEDIA_FILTER = filter;
+  const r = await api('media/gallery?limit=120' + (filter ? '&type=' + encodeURIComponent(filter) : ''));
+  const items = r.items || [];
+  const tabs = `<div class="qw-tabs">
+    <button class="${filter === '' ? 'on' : ''}" onclick="renderMedia('')">全部</button>
+    <button class="${filter === 'image' ? 'on' : ''}" onclick="renderMedia('image')">图片</button>
+    <button class="${filter === 'video' ? 'on' : ''}" onclick="renderMedia('video')">视频</button>
+    <button class="${filter === 'audio' ? 'on' : ''}" onclick="renderMedia('audio')">音乐</button>
+  </div>`;
+  $('#qwMain').innerHTML = `<div class="qw-sec">
+    <h3>产物画廊</h3>
+    <div class="sub">共 ${r.total ?? items.length} 条；生成成功后自动收录，产物已尽量落盘到 data/media/（上游链接过期也能看）。</div>
+    ${tabs}
+    <div id="mediaGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:12px">
+      ${items.length ? items.map(item => `
+        <div class="qw-sec" style="margin:0;padding:10px">
+          <div class="media-thumb" data-id="${esc(item.id)}" data-kind="${esc(item.type)}"
+               style="height:130px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer"
+               onclick="openMedia('${esc(item.id)}','${esc(item.type)}')">
+            <span class="qw-muted" style="font-size:12px">${item.type === 'image' ? '加载缩略图…' : item.type === 'video' ? '▶ 视频' : '♪ 音频'}</span>
+          </div>
+          <div style="font-size:12px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(item.prompt || item.model)}">${esc(item.prompt || item.model || '(无提示词)')}</div>
+          <div class="qw-flex" style="justify-content:space-between;align-items:center;margin-top:6px">
+            <span class="qw-muted" style="font-size:11px">${esc(item.model || '—')} · ${item.bytes ? (item.bytes / 1024).toFixed(0) + ' KB' : '外链'}</span>
+            <button class="qw-btn sm" style="color:var(--bad);padding:2px 6px" onclick="deleteMedia('${esc(item.id)}')">删除</button>
+          </div>
+        </div>`).join('') : '<div class="qw-empty">还没有产物：去「模型测试」生成一张图或一段视频吧。</div>'}
+    </div>
+  </div>`;
+  hydrateMediaThumbs(items.filter(item => item.type === 'image'));
+}
+async function hydrateMediaThumbs(items){
+  for (const item of items.slice(0, 80)) {
+    const el = document.querySelector(`.media-thumb[data-id="${item.id}"]`);
+    if (!el) continue;
+    try {
+      const r = await fetch('/admin/api/media/gallery/' + item.id + '/file', { headers: { Authorization: 'Bearer ' + TOKEN } });
+      if (!r.ok) continue;
+      const blob = await r.blob();
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(blob);
+      img.alt = item.prompt || '';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover';
+      el.innerHTML = '';
+      el.appendChild(img);
+    } catch {}
+  }
+}
+async function openMedia(id, kind){
+  try {
+    const r = await fetch('/admin/api/media/gallery/' + id + '/file', { headers: { Authorization: 'Bearer ' + TOKEN } });
+    if (!r.ok) { toast('打开失败：' + r.status, true); return; }
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    if (kind === 'image') window.open(url, '_blank', 'noopener');
+    else {
+      const a = document.createElement('a');
+      a.href = url; a.download = id + (kind === 'video' ? '.mp4' : '.mp3');
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  } catch (e) { toast(e.message, true); }
+}
+async function deleteMedia(id){
+  if (!confirm('删除这条产物？本地文件会一并删除。')) return;
+  try { await api('media/gallery/' + id, null, 'DELETE'); toast('已删除'); await renderMedia(MEDIA_FILTER); }
+  catch (e) { toast(e.message, true); }
+}
+
+/* ---------------- 启动 ---------------- */
+(async function(){
+  await loadBranding();
+  if (!TOKEN) return showLogin();
+  let s
+  try { s = await api('session'); if (!s.ok) return showLogin(); }
+  catch { return showLogin(); }
+  ME = { username: s.username || 'admin', totp: Boolean(s.totpEnabled) };
+  renderRole();
+  if (s.mustChangePassword) { showShell(); renderNav(); showForcePwd(); return; }
+  showShell(); renderNav(); await go('overview');
+})();
+</script>
+</body>
+</html>
