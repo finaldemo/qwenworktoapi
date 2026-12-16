@@ -314,6 +314,14 @@ test('HTTP 端到端（假上游）：三协议真流式、重试、降级、媒
     const hits = gallery.items.filter(item => item.taskId === id)
     assert.equal(hits.length, 1, '同一任务只应收录一条')
     assert.equal(hits[0].prompt, 'panel cat')
+
+    const logs = await (await fetch(base + '/admin/api/logs?n=100', { headers: { Authorization: `Bearer ${token}` } })).json()
+    const mine = logs.logs.filter(item => item.taskId === id)
+    const done = mine.filter(item => item.status === 'succeeded')
+    assert.equal(done.length, 1, '终态只补写一条完成日志')
+    assert.equal(mine.filter(item => item.status === 'pending').length, 1, '提交时有一条 pending 日志')
+    assert.equal(done[0].type, 'media')
+    assert.ok(done[0].ms >= 0)
   })
 
   await t.test('每账号并发上限真实生效：账号全忙时排队超时返回 429 account_busy', async () => {

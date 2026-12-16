@@ -1884,7 +1884,7 @@ function logItemHtml(l){
   const object = l.model || l.mediaType || l.action || l.op || l.target || ''
   const upstream = l.upstream && l.upstream !== l.model ? l.upstream : ''
   const meta = [
-    l.status ? 'HTTP ' + l.status : '',
+    l.status ? (Number.isFinite(Number(l.status)) ? 'HTTP ' + l.status : String(l.status)) : '',
     l.ms ? fmt(l.ms) + ' ms' : '',
     l.tokens ? fmt(l.tokens) + ' tok' : '',
     l.ttft ? '首字 ' + fmt(l.ttft) + ' ms' : '',
