@@ -19,7 +19,7 @@ import { startLogin, pollLogin, finishLogin, getAccount, renewAuth, organization
 import { chatResponse } from './lib/chat.mjs'
 import { prepareQwenworkInfer } from './lib/wasm.mjs'
 import { deriveMachineId, deviceProfile, newSalt } from './lib/fingerprint.mjs'
-import { discoverRuntime } from './lib/runtime.mjs'
+import { createRuntimeResolver, discoverRuntime } from './lib/runtime.mjs'
 import { claimDaily, fetchBalance, fetchWallets, redeem, today } from './lib/earn.mjs'
 import { ProviderError, errorResponse, redact } from './lib/errors.mjs'
 import { rotateLogFile, usageFromText } from './lib/logutil.mjs'
@@ -362,9 +362,7 @@ const pendingTotp = new Map()
 // ---------- 签名组件 ----------
 // 版本基线优先「本机装着的客户端」：客户端一升级，版本头自动跟着走，不用改代码。
 // 顺序：QWENWORK_WASM_PATH / 项目内 wasm → 已安装客户端（discoverRuntime）→ 报错。
-let runtimeCache = null
-function runtimeInfo({ refresh = false } = {}) {
-  if (runtimeCache && !refresh && runtimeCache.ok) return runtimeCache
+function resolveRuntime() {
   const envVersion = process.env.QWENWORK_CLIENT_VERSION
   const envRelease = process.env.QWENWORK_RELEASE_VERSION
 
@@ -374,12 +372,11 @@ function runtimeInfo({ refresh = false } = {}) {
   const wasmPath = (discovered?.wasmPath && existsSync(discovered.wasmPath)) ? discovered.wasmPath
     : (existsSync(WASM_FILE) ? WASM_FILE : null)
   if (!wasmPath) {
-    runtimeCache = { ok: false, error: `未找到签名组件：${WASM_FILE}（也可安装官方客户端让它自动发现）` }
-    return runtimeCache
+    return { ok: false, error: `未找到签名组件：${WASM_FILE}（也可安装官方客户端让它自动发现）` }
   }
   const st = statSync(wasmPath)
   const bytes = readFileSync(wasmPath)
-  runtimeCache = {
+  return {
     ok: true,
     wasmPath,
     versionSource: envVersion ? 'env' : discovered?.version ? 'app' : 'builtin',
@@ -388,8 +385,10 @@ function runtimeInfo({ refresh = false } = {}) {
     sha256: createHash('sha256').update(bytes).digest('hex'),
     bytes: st.size,
   }
-  return runtimeCache
 }
+// 客户端升级后旧版本目录会被删除：缓存默认 60s 后重查，缓存路径消失时立即重查（见 lib/runtime.mjs）
+const runtimeCached = createRuntimeResolver({ resolve: resolveRuntime })
+function runtimeInfo(options = {}) { return runtimeCached(options) }
 
 // ---------- 工具 ----------
 // 反代后的真实客户端 IP：只有显式开启 QW_TRUST_PROXY 才信任 X-Forwarded-For。

@@ -1,6 +1,6 @@
 {
-  "generatedFrom": "C:\\Program Files\\QwenWorkCN\\2.6.1-26121404\\resources\\media-router\\qwenwork-router-lib.cjs",
-  "clientVersion": "2.6.1",
+  "generatedFrom": "C:\\Program Files\\QwenWorkCN\\2.8.0-26121801\\resources\\media-router\\qwenwork-router-lib.cjs",
+  "clientVersion": "2.8.0",
   "endpoints": [
     {
       "id": "qwenwork/open-image-2/generation",

@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](package.json)
-[![tests](https://img.shields.io/badge/tests-46%20files%20%2F%20303%20cases-brightgreen.svg)](tests/)
+[![tests](https://img.shields.io/badge/tests-47%20files%20%2F%20306%20cases-brightgreen.svg)](tests/)
 [![CI](https://github.com/finaldemo/qwenworktoapi/actions/workflows/test.yml/badge.svg)](https://github.com/finaldemo/qwenworktoapi/actions/workflows/test.yml)
 
 把**千问办公**（QwenWork）的办公积分变成标准、**OpenAI 兼容 API**，自带实时控制台。
@@ -51,7 +51,7 @@ Model    : qwenwork-advanced
 
 - **一条 Base URL 打通全部档位**：`/v1/chat/completions` 直接用，Claude Code、Codex、Chatbox、DSH、OpenWebUI 都能接。
 - **生图 / 视频 / 音乐也走同一个 Key**：`/v1/images/generations`、`/v1/images/edits`、`/v1/videos`、`/v1/audio/music`，
-  底层是官方客户端 2.6.x 的 media 接口（22 个端点：图片 10 / 视频 11 / 音乐 1）。
+底层是官方客户端 2.x 的 media 接口（22 个端点：图片 10 / 视频 11 / 音乐 1）。
 - **零依赖**：不需要 Docker、没有第三方 npm 依赖；账号与用量默认存本地 SQLite（`node:sqlite`），也可切回 JSON 文件。
 - **密码登录的控制台**：不用再复制长令牌；系统名称、仓库/文档链接、默认模型、刷新间隔都能在面板里改。
 - **一体化控制台**：总览 / 用量 / 接入 / 模型测试 / 账号 / 媒体 / 安全 / 系统 八个页面，分「概览 · 接入与测试 · 管理」三组。
@@ -77,7 +77,7 @@ Model    : qwenwork-advanced
 
 ## 支持的档位
 
-当前基线是官方客户端 **2.6.1+**（模型目录已对齐 2.6.2）。目录来自客户端实时下发的列表
+当前基线是官方客户端 **2.8.0**（模型目录随在线 `chat-modes` 自动同步，内置目录作为兜底）。目录来自客户端实时下发的列表
 （`GET /api/desktop/chat-modes`），截到 2026-12-15 共 **15 个启用档位 / 11 个别名**：
 
 | 上游档位 | 显示名 | 上下文 | 思考强度 | 推理 | 视觉 | 工具 |
@@ -152,7 +152,9 @@ node scripts/fetch-wasm.mjs          # 自动找本机客户端；--check 只列
 ```
 
 - **装了官方千问办公客户端**（Windows / macOS / Linux 都行）：网关启动时会自动发现
-  `resources/qoder-auth-wasm/qoder_auth_wasm_bg.wasm`，其实连复制都不用。
+  `resources/qoder-auth-wasm/qoder_auth_wasm_bg.wasm`，其实连复制都不用；
+  **客户端升级后不用重启网关**：签名组件与版本号每 60 秒重新发现一次，旧版本目录被删时立即重找
+  （否则下一次请求会报旧路径的 `ENOENT`）。
 - **纯服务器（没有桌面环境）**：从官方安装包里取。
 
   ```bash

@@ -22,7 +22,7 @@ test('目录：22 个端点，全部有上游路径；旧版通道 10 个 + MaaS
   assert.equal(listMediaModels('image').length, 10)
   assert.equal(listMediaModels('video').length, 11)
   assert.equal(listMediaModels('audio').length, 1)
-  assert.equal(catalog.clientVersion, '2.6.1')
+  assert.equal(catalog.clientVersion, '2.8.0')
   assert.equal(listSupportedMediaModels('image').length, 10)
   assert.equal(listSupportedMediaModels('video').length, 11)
   assert.equal(listSupportedMediaModels('audio').length, 1)

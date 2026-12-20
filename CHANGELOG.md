@@ -2,6 +2,18 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.1] — 2026-12-20
+
+### 修复
+
+- **千问办公升级后网关报旧 wasm 路径 `ENOENT`**：运行时发现结果此前被永久缓存，客户端升级会删除旧版本
+  目录（如 `QwenWorkCN/2.6.2-…`），缓存里的旧 `wasmPath` 失效后所有聊天与 `/ready` 都失败。
+  现在缓存带 60 秒 TTL 并校验缓存文件是否存在，旧目录消失时立即重新发现；
+  发现失败不缓存，客户端装回来即可自动恢复。新增 `tests/runtime.test.mjs`（TTL、路径失效、失败重试、多版本排序）。
+- **对齐客户端 2.8.0**：内置聊天目录与媒体目录更新到 2.8.0（`step-5` 的思考强度改为 `high / max / low`）；
+  媒体路由 `qwenwork-router-lib.cjs` 与 2.7.1 相同（22 个端点不变）；`FALLBACK_VERSION` 升到 `2.8.0`。
+  `scripts/dump-media-catalog.mjs` 缺省自动找本机最高版本客户端，不再写死 2.6.1。
+
 ## [1.0.0] — 2026-12-16
 
 个人自用首版：把千问办公（QwenWork）的办公积分变成标准 OpenAI 兼容 API，自带控制台。
@@ -68,5 +80,5 @@
 ### 验证
 
 - `npm run check`：107 个文件语法通过。
-- `npm test`：303 例（302 通过 + 1 例 POSIX 专属跳过）。
+- `npm test`：306 例（305 通过 + 1 例 POSIX 专属跳过）。
 - `npm run test:coverage`：全局行 91.23% / 分支 74.62% / 函数 89.13%，14 个关键文件门槛达标。

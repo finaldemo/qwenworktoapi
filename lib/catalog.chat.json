@@ -1,6 +1,6 @@
 {
-  "clientVersion": "2.6.1",
-  "source": "desktop-chat-modes(2026-12-15)+内置兜底",
+  "clientVersion": "2.8.0",
+  "source": "desktop-chat-modes(2026-12-20)+内置兜底",
   "schemaVersion": 2,
   "upstreams": {
     "flash": {
@@ -154,8 +154,8 @@
         "1M": 1000000
       },
       "efforts": [
-        "medium",
         "high",
+        "max",
         "low"
       ],
       "price": 0.7,

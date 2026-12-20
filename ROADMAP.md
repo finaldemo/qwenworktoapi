@@ -1,6 +1,6 @@
 # QwenWork2API 现状与路线
 
-> 代码基线：`1.0.0` · 上游客户端自动发现（本机实测 **2.6.2**）· 单机常驻。
+> 代码基线：`1.0.1` · 上游客户端自动发现（本机实测 **2.8.0**）· 单机常驻。
 > 定位：**个人自用的单实例网关**。本文只写「现在能做什么、明确不做什么、还剩哪些真风险」。
 
 ---
@@ -11,7 +11,8 @@
    `qodercontext_prepareInferRequest` 是唯一入口，聊天端点为
    `/algo/api/v2/service/pro/sse/agent_chat_generation`（`lib/chat.mjs` 校验并拒绝其它地址）；
 2. **客户端版本自动发现**：`lib/runtime.mjs` 扫 `Program Files/QwenWorkCN/<版本>/resources`，
-   多版本共存取最高，签名组件与版本头随之切换；
+   多版本共存取最高，签名组件与版本头随之切换；解析结果按 60 秒 TTL + 文件存在性校验缓存，
+   客户端升级删掉旧目录后会自动切到新版本，不需要重启网关；
 3. **模型目录数据化**：`lib/catalog.chat.json`（当前 15 个上游档位 / 11 个别名）+ 运行时覆盖
    `data/chat-overlay.json`；管理接口可改、可同步、可探测；
 4. **媒体双通道**：旧版 OpenAPI（动作名形状）+ MaaS（`POST /api/desktop-sessions`

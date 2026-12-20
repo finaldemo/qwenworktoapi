@@ -1,6 +1,6 @@
 {
   "name": "qwenworktoapi",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "个人自用的千问办公（QwenWork）→ OpenAI 兼容 API 网关：聊天三协议、生图/视频/音乐、账号池与本地控制台",
   "type": "module",
   "main": "server.mjs",

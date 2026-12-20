@@ -10,10 +10,23 @@
 //
 // 做法：用假 host 调库自己的 execute(['run', ...])，在 submitTask 处截获，全程不联网。
 import { createRequire } from 'node:module'
-import { writeFileSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
-const versionDir = process.argv[2] || 'C:/Program Files/QwenWorkCN/2.6.1-26121404'
+// 缺省参数：自动找本机已安装的最高版本客户端（多版本共存时取最高）
+function latestInstalledClient() {
+  const base = 'C:/Program Files/QwenWorkCN'
+  try {
+    const dirs = readdirSync(base, { withFileTypes: true })
+      .filter(entry => entry.isDirectory() && /^\d+\.\d+\.\d+/.test(entry.name))
+      .map(entry => entry.name)
+      .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
+      .map(name => path.join(base, name))
+      .filter(dir => existsSync(path.join(dir, 'resources/media-router/qwenwork-router-lib.cjs')))
+    return dirs[0] || ''
+  } catch { return '' }
+}
+const versionDir = process.argv[2] || latestInstalledClient() || 'C:/Program Files/QwenWorkCN/2.8.0-26121801'
 const outFile = process.argv[3] || 'lib/catalog.media.json'
 const require = createRequire(import.meta.url)
 const libPath = path.join(versionDir, 'resources/media-router/qwenwork-router-lib.cjs')

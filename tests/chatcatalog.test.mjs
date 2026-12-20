@@ -6,9 +6,9 @@ import {
   mergeCatalogs, buildChatOverlayEntry, applyChatOverlay,
 } from '../lib/chatcatalog.mjs'
 
-test('目录：内置 15 个官方模型 + 11 个兼容别名（对齐 2.6.1 在线目录）', () => {
+test('目录：内置 15 个官方模型 + 11 个兼容别名（对齐 2.8.0 在线目录）', () => {
   const info = catalogInfo()
-  assert.equal(info.clientVersion, '2.6.1')
+  assert.equal(info.clientVersion, '2.8.0')
   assert.equal(info.upstreams, 15)
   assert.equal(info.aliases, 11)
   assert.equal(info.publicModels, 26)
