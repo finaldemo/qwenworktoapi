@@ -1,6 +1,6 @@
 # QwenWork2API 现状与路线
 
-> 代码基线：`1.0.1` · 上游客户端自动发现（本机实测 **2.8.0**）· 单机常驻。
+> 代码基线：`1.0.2` · 上游客户端自动发现（本机实测 **2.8.0**）· 单机常驻。
 > 定位：**个人自用的单实例网关**。本文只写「现在能做什么、明确不做什么、还剩哪些真风险」。
 
 ---
@@ -60,7 +60,7 @@
 | `lib/catalog.chat.json` / `chatcatalog.mjs` / `chatmodes.mjs` | 模型目录、别名、思考强度、运行时覆盖与同步 |
 | `lib/modellist.mjs` | 对外模型清单（chat / image / video / music 的 `type`、`channel`、`supported`） |
 | `lib/fallback.mjs` / `lib/cooldown.mjs` / `lib/breaker.mjs` / `lib/affinity.mjs` | 降级链、账号 × 模型冷却、账号熔断、模型可用矩阵 |
-| `lib/panel-users.mjs` | 单管理员、密码 / TOTP、会话 |
+| `lib/panel-users.mjs` | 单管理员、密码 / TOTP、会话（绑定二维码由 `lib/qr.mjs` 生成） |
 | `lib/media-gallery.mjs` + `media-handlers` 内的任务表 | 产物索引与本地落盘、媒体任务持久化 |
 | `lib/metrics.mjs` / `lib/logindex.mjs` / `lib/log-writer.mjs` | 指标、日志增量索引、异步写入与轮转 |
 | `lib/earn.mjs` / `lib/alerts.mjs` / `lib/probe.mjs` | 每日领取与兑换、告警 Webhook、模型健康探测 |
@@ -95,7 +95,7 @@
 | 项 | 结论 | 影响 |
 |---|---|---|
 | 账号形态 | 个人自用，兼容个人 / 企业 token，但不做网关侧多租户 | 不做组织过滤、组织限额、按 Key 配额 |
-| 面板账号 | 单管理员 + 可选 TOTP | 不做用户增删、角色与 viewer 只读 |
+| 面板账号 | 单管理员 + 可选 TOTP（扫码绑定） | 不做用户增删、角色与 viewer 只读 |
 | 客户端基线 | 自动发现，取本机最高版本 | 客户端升级不必改代码，但协议变更需跟随 |
 | 持久层 | SQLite 默认，JSON 可回退 | 单库 + WAL 便于备份；日志与锁仍留文件系统 |
 | 部署形态 | 单机常驻（PM2 / 前台 / 容器均可） | 多实例不在支持范围 |

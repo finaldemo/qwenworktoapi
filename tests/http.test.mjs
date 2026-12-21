@@ -10,6 +10,7 @@ import net from 'node:net'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { totp } from '../lib/totp.mjs'
+import { qrSvg } from '../lib/qr.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const KEY = 'sk-integration-test'
@@ -420,6 +421,9 @@ test('HTTP 接口集成（真进程 + 独立 data 目录）', async t => {
     const setup = await (await fetch(base + '/admin/api/totp/setup', { method: 'POST', headers: auth, body: '{}' })).json()
     assert.ok(setup.secret)
     assert.match(setup.url, /^otpauth:\/\/totp\//)
+    assert.match(setup.qrSvg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, '绑定接口应返回二维码 SVG')
+    assert.match(setup.qrSvg, /shape-rendering="crispEdges"/)
+    assert.equal(setup.qrSvg, qrSvg(setup.url, { ecLevel: 'M', title: '两步验证绑定二维码' }), '二维码内容应与 otpauth 链接一致')
     const code = totp(setup.secret)
     const enabled = await fetch(base + '/admin/api/totp/enable', {
       method: 'POST', headers: auth, body: JSON.stringify({ code }),

@@ -1948,14 +1948,22 @@ async function setupTotp(btn){
     box.style.display = '';
     box.innerHTML = `
       <div class="qw-sec" style="margin:0">
-        <div class="qw-muted" style="font-size:12px;margin-bottom:8px">在验证器 App 里添加账号（手动输入密钥或打开链接）：</div>
-        <div class="qw-mono" style="font-size:13px;word-break:break-all;background:var(--bg);padding:8px;border-radius:6px">${esc(r.secret)}</div>
-        <div style="font-size:11px;margin:8px 0;word-break:break-all"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a></div>
-        <div class="qw-flex" style="gap:8px">
+        <div class="qw-muted" style="font-size:12px;margin-bottom:10px">用 Google Authenticator / 1Password / Microsoft Authenticator 等 App 扫描二维码完成绑定：</div>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
+          <div style="width:200px;height:200px;flex:0 0 200px;background:#fff;border-radius:8px;padding:6px;box-sizing:border-box">
+            ${r.qrSvg ? r.qrSvg : '<div class="qw-muted" style="font-size:12px;padding:12px">二维码不可用，请手动输入右侧密钥</div>'}
+          </div>
+          <div style="min-width:220px;flex:1 1 220px">
+            <div class="qw-muted" style="font-size:12px;margin-bottom:6px">无法扫码时手动输入密钥：</div>
+            <div class="qw-mono" style="font-size:13px;word-break:break-all;background:var(--bg);padding:8px;border-radius:6px">${esc(r.secret)}</div>
+            <div style="font-size:12px;margin-top:8px"><a href="${esc(r.url)}" target="_blank" rel="noopener">在验证器 App 中打开 otpauth 链接</a></div>
+            <div class="qw-muted" style="font-size:11px;margin-top:8px">验证码每 30 秒变化；设备时间不准会导致校验失败。</div>
+          </div>
+        </div>
+        <div class="qw-flex" style="gap:8px;margin-top:12px">
           <input id="totpCode" class="qw-input" inputmode="numeric" maxlength="6" placeholder="输入 App 里的 6 位验证码" style="max-width:240px">
           <button class="qw-btn sm primary" onclick="enableTotp(this)">确认启用</button>
         </div>
-        <div class="qw-muted" style="font-size:11px;margin-top:8px">验证码每 30 秒变化；设备时间不准会导致校验失败。</div>
       </div>`;
   } catch (e) { toast(e.message, true); }
   finally { if (btn) btn.disabled = false; }

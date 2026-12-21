@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](package.json)
-[![tests](https://img.shields.io/badge/tests-47%20files%20%2F%20306%20cases-brightgreen.svg)](tests/)
+[![tests](https://img.shields.io/badge/tests-48%20files%20%2F%20311%20cases-brightgreen.svg)](tests/)
 [![CI](https://github.com/finaldemo/qwenworktoapi/actions/workflows/test.yml/badge.svg)](https://github.com/finaldemo/qwenworktoapi/actions/workflows/test.yml)
 
 把**千问办公**（QwenWork）的办公积分变成标准、**OpenAI 兼容 API**，自带实时控制台。
@@ -259,7 +259,7 @@ curl http://127.0.0.1:12345/v1/chat/completions \
 | 接入与测试 | 模型测试 | 聊天 / 图片 / 图片编辑 / 视频 / 音乐 同页试跑：流式正文、耗时、首字延迟、Token、思考过程、产物预览、全模型自检 |
 | 管理 | 账号 | 两个页签：「账号列表」（授权、粘贴 Token、刷新余额、领取积分、身份切换、换指纹、删除）与「积分与流水」 |
 | 管理 | 媒体 | 生图 / 图片编辑 / 音乐 / 视频的产物画廊：缩略图、类型筛选、打开 / 下载 / 删除 |
-| 管理 | 安全 | 两步验证（TOTP）绑定与关闭 |
+| 管理 | 安全 | 两步验证（TOTP）：扫码或手动密钥绑定、开启与关闭 |
 | 管理 | 系统 | 两个页签：「设置」（系统名称 / 副标题 / 仓库与文档链接、默认模型、用量默认范围、刷新间隔、自动领取、告警 Webhook、模型降级链、面板密码、运行信息）与「运行日志」 |
 
 ### 系统设置（外观与默认值）
@@ -303,7 +303,9 @@ curl http://127.0.0.1:12345/admin/api/branding
 - 单管理员账号：密码用 scrypt（N=16384, r=8, p=1）+ 随机盐，会话 7 天 TTL；
   旧版单密码（`data/panel.json`）首次启动自动迁移，老密码继续可用；
 - 两步验证（TOTP，RFC 6238，30 秒 / 6 位，±1 时间步容错）：登录时密码 + 验证码，
-  「安全」页自助绑定与关闭；
+  「安全」页自助绑定与关闭；绑定时展示 **二维码**，用 Google Authenticator / 1Password /
+  Microsoft Authenticator 等 App 直接扫码即可（也保留手动密钥与 `otpauth://` 链接兜底）。
+  二维码由内置的零依赖编码器 `lib/qr.mjs` 在服务端生成，不调用外部服务、密钥不出本机；
 - 初始密码登录后**强制改密**，且新密码不能与初始密码相同；
 - 同一 IP 连续失败 5 次锁 60s（`QW_LOGIN_MAX_FAILS` / `QW_LOGIN_LOCK_MS`）；
 - 只认 `Authorization` 请求头，不支持 `?token=`（避免令牌进日志 / 浏览器历史）。
@@ -422,7 +424,7 @@ curl -X POST http://127.0.0.1:12345/admin/api/fallbacks \
 
 ```
 server.mjs              HTTP 服务：入口、路由、账号池、刷新（协议/聊天/媒体/管理均已抽到 lib/）
-lib/                    纯逻辑（可单测）：account / chat / media / wasm / usage / logindex / anthropic / metrics / totp / alerts / fallback / panel-users；chat-handlers / media-handlers / v1-routes / admin-api 为 HTTP 层
+lib/                    纯逻辑（可单测）：account / chat / media / wasm / usage / logindex / anthropic / metrics / totp / qr / alerts / fallback / panel-users；chat-handlers / media-handlers / v1-routes / admin-api 为 HTTP 层
 tests/                  node:test 单测（npm test 跑全部）；npm run test:coverage 带 lib/ 覆盖率门槛
 tests/http.test.mjs     HTTP 层集成测试（真进程 + 独立 data 目录）
 Dockerfile / compose.yaml  容器部署（wasm 由宿主机挂载）

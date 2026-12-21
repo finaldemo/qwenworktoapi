@@ -2,6 +2,18 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.2] — 2026-12-21
+
+### 功能
+
+- **两步验证（TOTP）支持扫码绑定**：`POST /admin/api/totp/setup` 额外返回 `qrSvg`（`otpauth://` 链接的二维码，
+  内联 SVG）；「安全」页展示二维码，可直接用 Google Authenticator / 1Password / Microsoft Authenticator
+  等 App 扫码，不必手动抄 32 位密钥；原来的手动密钥与 otpauth 链接仍保留作兜底。
+- 新增 `lib/qr.mjs`：零依赖二维码编码器（字节模式、版本 1–40 自动选择、L/M/Q/H 纠错、自动选掩码、
+  SVG 输出）。二维码在服务端生成，不调用外部服务，TOTP 密钥不会离开本机。
+- 测试：新增 `tests/qr.test.mjs`（字节容量边界、定位/定时图形、与参考实现逐位一致的矩阵向量、
+  SVG 静区与标题转义）；`tests/http.test.mjs` 的 TOTP 用例补 `qrSvg` 断言。
+
 ## [1.0.1] — 2026-12-20
 
 ### 修复
