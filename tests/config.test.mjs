@@ -31,7 +31,7 @@ test('readConfig：默认值与非法值回退', () => {
   const config = readConfig({})
   assert.equal(config.port, 12345)
   assert.equal(config.maxRetries, 2)
-  assert.equal(config.headerTimeoutMs, 45000)
+  assert.equal(config.headerTimeoutMs, 180000)
   assert.equal(config.streamIdleMs, 60000)
   assert.equal(config.maxAccountConcurrency, 4)
   assert.equal(config.refreshMs, 600000)

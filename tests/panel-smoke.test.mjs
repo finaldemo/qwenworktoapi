@@ -56,3 +56,13 @@ test('面板包含关键页面容器与导航', () => {
     assert.ok(template.includes(marker), `panel_template.html 缺少 ${marker}`)
   }
 })
+
+test('弹窗关闭必须限定在当前弹窗（页面还有隐藏的登录/强制改密遮罩）', () => {
+  // 曾经用 document.querySelector('.qw-modal-mask') 移除，结果删掉的是排在最前面的隐藏登录遮罩，
+  // 当前身份切换弹窗一直留在页面上。现在改为从触发按钮 closest 找到自己的弹窗。
+  assert.equal(template.includes("document.querySelector('.qw-modal-mask')?.remove()"), false)
+  assert.equal(template.includes("querySelectorAll('.qw-modal-mask .qw-btn')"), false)
+  assert.ok(template.includes('doIdentity(this,'), '身份切换按钮应把触发按钮传给 doIdentity')
+  assert.ok(template.includes('async function doIdentity(btn,'))
+  assert.ok(template.includes("const mask = btn?.closest('.qw-modal-mask') || null;"))
+})

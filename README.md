@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](package.json)
-[![tests](https://img.shields.io/badge/tests-48%20files%20%2F%20311%20cases-brightgreen.svg)](tests/)
+[![tests](https://img.shields.io/badge/tests-48%20files%20%2F%20312%20cases-brightgreen.svg)](tests/)
 [![CI](https://github.com/finaldemo/qwenworktoapi/actions/workflows/test.yml/badge.svg)](https://github.com/finaldemo/qwenworktoapi/actions/workflows/test.yml)
 
 把**千问办公**（QwenWork）的办公积分变成标准、**OpenAI 兼容 API**，自带实时控制台。
@@ -367,7 +367,8 @@ curl -X POST http://127.0.0.1:12345/admin/api/fallbacks \
   （结果按 `QW_READY_PROBE_MS` 缓存，`?deep=1` 强制重测），容器/负载均衡用后者；
 - **流式**：按完整 SSE 帧转发、写背压、客户端断开取消上游；上游静默时每
   `QW_SSE_HEARTBEAT_MS`（默认 15s）发 `: ping` 注释帧，防止反代 60s 空闲断连；
-- **超时**：首字节 `QW_HEADER_TIMEOUT_MS`、流式空闲 `QW_STREAM_IDLE_MS`，避免半死连接占着账号。
+- **超时**：首字节 `QW_HEADER_TIMEOUT_MS`（默认 180s，推理模型长上下文可能几十秒才回响应头）、
+  流式空闲 `QW_STREAM_IDLE_MS`，避免半死连接占着账号。
 
 ## 环境变量
 
@@ -399,7 +400,7 @@ curl -X POST http://127.0.0.1:12345/admin/api/fallbacks \
 | `QW_CHATMODES_SYNC_MS` | `21600000` | 模型目录同步间隔（6 小时） |
 | `QW_MAX_RETRIES` | `2` | 失败换号重试次数 |
 | `QW_MODEL_COOLDOWN_MS` | `60000` | 上游 429 后「账号 × 模型」冷却时长 |
-| `QW_HEADER_TIMEOUT_MS` | `45000` | 首字节超时 |
+| `QW_HEADER_TIMEOUT_MS` | `180000` | 首字节超时（等待上游响应头；长上下文/推理模型可能需要 1–2 分钟，过短会误报「未返回首字节」） |
 | `QW_STREAM_IDLE_MS` | `60000` | 流式空闲超时 |
 | `QW_SSE_HEARTBEAT_MS` | `15000` | 上游静默时向客户端发 `: ping` 的间隔（0 关闭） |
 | `QW_READY_PROBE_MS` | `60000` | `/ready` 真流式自检结果的缓存时长（`0` 关闭自检） |

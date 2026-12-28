@@ -2,6 +2,18 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.3] — 2026-12-28
+
+### 修复
+
+- **推理模型长上下文误报「千问办公 45s 未返回首字节」**：`QW_HEADER_TIMEOUT_MS` 默认值从 45s 提高到
+  180s（3 分钟）。日志显示 deepseek-flash / deepseek-v4.1-flash 在长上下文下等待上游响应头经常超过
+  45s，连续 3 次重试（约 136s）全部超时后请求失败；默认值仍可通过环境变量覆盖。
+- **账号「管理 → 切换身份」弹窗不关闭**：完成切换后原本用 `document.querySelector('.qw-modal-mask')`
+  移除弹窗，命中的却是页面里排在最前面的隐藏登录遮罩，当前身份弹窗一直留在页面上；
+  现在从触发按钮 `closest('.qw-modal-mask')` 定位并移除当前弹窗，同时修复了「粘贴 Token 导入」
+  弹窗同样的问题。新增面板静态回归断言防止回退。
+
 ## [1.0.2] — 2026-12-21
 
 ### 功能

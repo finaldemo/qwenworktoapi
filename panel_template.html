@@ -1306,7 +1306,7 @@ async function pickIdentity(id){
       <div><div>${esc(i.orgName || i.teamName || i.teamId)}</div>
       <div class="qw-muted" style="font-size:11px">${esc(i.teamName || '')}${i.hasActivePlan ? ' · 有企业套餐' : ' · 无企业套餐'}</div></div>
       <div class="qw-flex" style="gap:8px;align-items:center">${tag}
-        <button class="qw-btn sm${current === i.teamId ? ' primary' : ''}" onclick="doIdentity('${id}','biz','${i.teamId}')">${current === i.teamId ? '当前' : '切到这里'}</button></div>
+        <button class="qw-btn sm${current === i.teamId ? ' primary' : ''}" onclick="doIdentity(this,'${id}','biz','${i.teamId}')">${current === i.teamId ? '当前' : '切到这里'}</button></div>
     </div>`;
   }).join('');
   const mask = document.createElement('div');
@@ -1319,7 +1319,7 @@ async function pickIdentity(id){
     </div>
     <div class="qw-flex" style="align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)">
       <div><div>个人身份</div><div class="qw-muted" style="font-size:11px">个人免费版 / 个人积分</div></div>
-      <button class="qw-btn sm${current === 'c' ? ' primary' : ''}" onclick="doIdentity('${id}','c','')">${current === 'c' ? '当前' : '切到这里'}</button>
+      <button class="qw-btn sm${current === 'c' ? ' primary' : ''}" onclick="doIdentity(this,'${id}','c','')">${current === 'c' ? '当前' : '切到这里'}</button>
     </div>
     ${rows || '<div class="qw-empty">这个账号没有企业身份</div>'}
     <div class="qw-flex" style="margin-top:12px;justify-content:flex-end">
@@ -1327,12 +1327,14 @@ async function pickIdentity(id){
     </div></div>`;
   document.body.appendChild(mask);
 }
-async function doIdentity(id, target, teamId){
-  const btns = Array.from(document.querySelectorAll('.qw-modal-mask .qw-btn'));
+async function doIdentity(btn, id, target, teamId){
+  // 只操作触发按钮所在的弹窗：页面里还有隐藏的登录/强制改密遮罩，querySelector 会错误地移除它们
+  const mask = btn?.closest('.qw-modal-mask') || null;
+  const btns = mask ? Array.from(mask.querySelectorAll('.qw-btn')) : [];
   btns.forEach(b => b.disabled = true);
   try{
     const r = await api('account/identity', { id, target, teamId });
-    document.querySelector('.qw-modal-mask')?.remove();
+    mask?.remove();
     toast(`已切换到 ${target === 'biz' ? (r.account?.identity?.orgName || '企业身份') : '个人身份'}（${r.account?.plan || '—'}）`);
     go('accounts');
   }catch(e){ btns.forEach(b => b.disabled = false); toast(e.message, true); }
@@ -1352,13 +1354,14 @@ async function importAccount(){
   document.body.appendChild(mask);
 }
 async function doImport(btn){
+  const mask = btn?.closest('.qw-modal-mask') || null;
   const tok = document.getElementById('impTok').value.trim();
   if (!tok) return toast('请先粘贴 token', true);
   btn.disabled = true; btn.textContent = '导入中…';
   try{
     const r = await api('import', {access: tok});
     toast('已导入：' + (r.account?.email || ''));
-    document.querySelector('.qw-modal-mask')?.remove();
+    mask?.remove();
     go('accounts');
   }catch(e){ toast(e.message, true); btn.disabled=false; btn.textContent='导入'; }
 }
